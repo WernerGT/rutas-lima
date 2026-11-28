@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Consulta los buses que pasan por el paradero y cómo llegar a tu destino.">
+<title>Rutas de buses – Lima</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --fg:#0f172a; --muted:#475569; --card:#ffffff; --line:#e2e8f0;
+    --accent:#1d4ed8; --accent-2:#0ea5e9; --accent-fg:#ffffff;
+    --warn:#92400e; --warn-bg:#fef3c7; --shadow:0 6px 20px rgba(15,23,42,.08);
+    --hero-a:#1e3a8a; --hero-b:#0ea5e9;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0b1220; --fg:#f8fafc; --muted:#cbd5e1; --card:#131c2e; --line:#23304a;
+      --accent:#60a5fa; --accent-2:#38bdf8; --accent-fg:#0b1220;
+      --warn:#fde68a; --warn-bg:#3b2506; --shadow:0 6px 20px rgba(0,0,0,.35);
+      --hero-a:#1e3a8a; --hero-b:#075985;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0b1220; --fg:#f8fafc; --muted:#cbd5e1; --card:#131c2e; --line:#23304a;
+    --accent:#60a5fa; --accent-2:#38bdf8; --accent-fg:#0b1220;
+    --warn:#fde68a; --warn-bg:#3b2506; --shadow:0 6px 20px rgba(0,0,0,.35);
+    --hero-a:#1e3a8a; --hero-b:#075985;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:640px;margin:0 auto;padding:0 16px 32px}
+
+  .hero{
+    margin:0 -16px 8px;padding:28px 20px 34px;color:#fff;
+    background:linear-gradient(135deg,var(--hero-a),var(--hero-b));
+    border-radius:0 0 28px 28px;box-shadow:var(--shadow);
+    animation:bajar .6s ease-out both;
+  }
+  .hero h1{font-size:1.7rem;margin:0 0 4px;letter-spacing:-.01em}
+  .hero p{margin:0;opacity:.92}
+  .hero .pill{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;font-size:.95rem}
+  .dot{width:10px;height:10px;border-radius:50%;background:#34d399;box-shadow:0 0 0 0 rgba(52,211,153,.7);animation:latido 1.8s infinite}
+
+  h2{font-size:1.2rem;margin:1.4rem 0 .6rem}
+  .muted{color:var(--muted)}
+  .aviso{background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:12px 14px;margin:14px 0;animation:aparecer .5s ease both}
+
+  .tarjeta{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:16px;margin:12px 0;box-shadow:var(--shadow);
+    animation:subir .5s ease both; animation-delay:calc(var(--i,0) * 90ms);
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .tarjeta:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(15,23,42,.14)}
+
+  .bus{display:flex;align-items:center;gap:14px}
+  .bus .icono{flex:0 0 auto;animation:rodar 3.2s ease-in-out infinite}
+  .badge{
+    min-width:66px;text-align:center;font-weight:900;font-size:1.1rem;color:#fff;
+    border-radius:14px;padding:10px 6px;box-shadow:0 4px 12px rgba(0,0,0,.18);
+  }
+  .info{flex:1}
+  .info strong{font-size:1.05rem}
+  .colorTxt{font-size:.95rem;color:var(--muted)}
+  ul{padding-left:1.2rem;margin:6px 0 0}
+  li{margin:2px 0}
+
+  .paradero-nombre{font-weight:800;font-size:1.05rem}
+  .ref{font-size:.98rem;margin-top:6px;color:var(--muted)}
+  label{display:block;font-weight:700;margin:0 0 6px}
+  input,select{
+    width:100%;font:inherit;padding:14px 16px;border-radius:14px;
+    border:2px solid var(--line);background:var(--bg);color:var(--fg);
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(59,130,246,.25);outline:none}
+  button,.btn{
+    display:block;width:100%;font:inherit;font-weight:800;text-align:center;text-decoration:none;
+    padding:15px;border:0;border-radius:14px;margin-top:12px;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-fg);
+    box-shadow:0 8px 18px rgba(29,78,216,.28);
+    transition:transform .15s ease, box-shadow .2s ease, filter .2s ease;
+  }
+  button:hover,.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+  button:active,.btn:active{transform:scale(.98)}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+  .chip{width:auto;margin:0;padding:10px 14px;font-size:.98rem;border-radius:999px;background:var(--card);color:var(--accent);border:2px solid var(--accent);box-shadow:none}
+  .chip:hover{transform:translateY(-1px);filter:none}
+
+  .resultado{animation:subir .45s ease both}
+  .resultado h2{margin-top:.4rem}
+
+  details.ayuda{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:14px 0;box-shadow:var(--shadow)}
+  details.ayuda summary{font-weight:800;font-size:1.1rem;cursor:pointer;list-style:none}
+  details.ayuda summary::-webkit-details-marker{display:none}
+  details.ayuda summary::after{content:"＋";float:right;transition:transform .25s}
+  details.ayuda[open] summary::after{transform:rotate(45deg)}
+  details.ayuda ol{margin:10px 0 0;padding-left:1.3rem}
+  details.ayuda ol li{margin:8px 0}
+
+  footer{margin:28px 0 0;font-size:.9rem;color:var(--muted);text-align:center}
+
+  @keyframes bajar{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+  @keyframes subir{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes aparecer{from{opacity:0}to{opacity:1}}
+  @keyframes rodar{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+  @keyframes latido{0%{box-shadow:0 0 0 0 rgba(52,211,153,.7)}70%{box-shadow:0 0 0 10px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <main style="padding:0">
+    <h1 id="titulo">Rutas de buses</h1>
+    <p>Escanea el código QR del paradero y mira qué buses pasan.</p>
+    <span class="pill"><span class="dot" aria-hidden="true"></span> Información del paradero</span>
+  </main>
+</header>
+
+<main>
+  <div class="aviso" role="note">
+    <strong>Información por confirmar.</strong> Los paraderos y buses de esta página vienen de lo que nos contaron personas que usan el transporte. Antes de viajar, confirma en el paradero.
+  </div>
+
+  <details class="ayuda">
+    <summary>¿Cómo usar? (toca aquí)</summary>
+    <ol>
+      <li>Escanea el código QR del paradero con la cámara de tu celular.</li>
+      <li>Mira la lista de buses que pasan por este paradero.</li>
+      <li>Escribe a dónde quieres ir en "¿A dónde quieres ir?", o toca un botón.</li>
+      <li>Toca el botón azul para ver la ruta en Google Maps.</li>
+    </ol>
+    <p class="muted">Todo se muestra con texto, colores e imágenes. No necesitas escuchar nada.</p>
+  </details>
+
+  <section aria-labelledby="h-paradero">
+    <h2 id="h-paradero">Paradero</h2>
+    <div class="tarjeta" style="--i:0">
+      <div id="nombre-paradero" class="paradero-nombre"></div>
+      <label for="selector" class="muted" style="font-weight:400;margin-top:10px">Cambiar paradero (solo para pruebas)</label>
+      <select id="selector"></select>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-buses">
+    <h2 id="h-buses">Buses que pasan por este paradero</h2>
+    <div id="lista-buses"></div>
+  </section>
+
+  <section aria-labelledby="h-buscar">
+    <h2 id="h-buscar">¿A dónde quieres ir?</h2>
+    <label for="destino">Escribe un destino o elige uno</label>
+    <input id="destino" list="lista-destinos" placeholder="Ej.: Universidad, Trabajo, Miraflores" autocomplete="off">
+    <datalist id="lista-destinos"></datalist>
+    <div class="chips" id="chips" aria-label="Lugares frecuentes"></div>
+    <button id="buscar" type="button">Buscar rutas</button>
+    <div id="resultado" aria-live="polite"></div>
+  </section>
+
+  <footer>
+    Tesis: sistema de consulta de rutas de buses con código QR para personas con discapacidad auditiva – Lima Metropolitana.
+  </footer>
+</main>
+
+<script>
+/* ===================== DATOS (encuesta a usuarios; por confirmar) =====================
+   Cada paradero: coordenadas (Google Maps), rutas que reportaron y para qué sirven.
+   sirvePara: Universidad | Instituto | Trabajo | Centro de Lima
+   aprox: true si la ubicación es aproximada (confirmar en el paradero). */
+const ROJO="#dc2626", VERDE="#047857", AZUL="#1d4ed8", AMARILLO="#eab308", GRIS="#64748b";
+const PARADEROS = {
+  "p001": { nombre:"Paradero Aviación con Javier Prado (San Borja)", referencia:"Av. Javier Prado, cuadra 16", lat:-12.0884106, lng:-77.0039122, aprox:false,
+    rutas:[ {corto:"Rojo", nombre:"Corredor Rojo 201, 204, 206 y 209", color:ROJO, colorNombre:"rojo", sirvePara:["Trabajo"], destinos:["Trabajo en La Molina"]} ] },
+  "p002": { nombre:"Paradero Santa María (La Molina)", referencia:"Inicio del Corredor Rojo 206", lat:-12.114030, lng:-76.93637, aprox:false,
+    rutas:[ {corto:"206", nombre:"Corredor Rojo 206", color:ROJO, colorNombre:"rojo", sirvePara:["Instituto"], destinos:["Instituto de Santiago de Surco"]} ] },
+  "p003": { nombre:"Alipio Ponce (San Juan de Miraflores)", referencia:"Av. Alipio Ponce", lat:-12.1694848, lng:-76.9866277, aprox:false,
+    rutas:[ {corto:"73A", nombre:"Ruta 73A (ETUPSA)", color:AZUL, colorNombre:"azul", sirvePara:["Trabajo"], destinos:["Trabajo en Miraflores"]} ] },
+  "p004": { nombre:"Puente Alipio (San Juan de Miraflores)", referencia:"Puente sobre la Panamericana Sur", lat:-12.16867, lng:-76.97918, aprox:false,
+    rutas:[ {corto:"8511", nombre:"Bus 8511", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Universidad"], destinos:["Universidad Científica del Sur (Los Súpers / Científica)"]},
+            {corto:"1280", nombre:"Bus 1280 o 1125", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Trabajo"], destinos:["Trabajo en Villa El Salvador (Curva de Tablada)"]} ] },
+  "p005": { nombre:"Paradero 3 Marías (Pachacámac)", referencia:"Huertos de Manchay, sector B", lat:-12.1128679, lng:-76.873812, aprox:false,
+    rutas:[ {corto:"204", nombre:"Corredor Rojo 204", color:ROJO, colorNombre:"rojo", sirvePara:["Universidad"], destinos:["Universidad en Pueblo Libre y Breña"]},
+            {corto:"S-P", nombre:"Salamanca – Parral", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Universidad"], destinos:["Universidad en Pueblo Libre y Breña"]} ] },
+  "p006": { nombre:"Av. Chimpu Ocllo (Carabayllo)", referencia:"Av. Chimpu Ocllo", lat:-11.8955827, lng:-77.0358525, aprox:true,
+    rutas:[ {corto:"F", nombre:"Ruta “F” (1021)", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Universidad"], destinos:["Universidad en San Miguel"]} ] },
+  "p007": { nombre:"Av. Pacasmayo (San Martín de Porres)", referencia:"Av. Pacasmayo", lat:-12.0226634, lng:-77.0915072, aprox:true,
+    rutas:[ {corto:"C", nombre:"Ruta C", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Trabajo"], destinos:["Av. Carlos Izaguirre"]} ] },
+  "p008": { nombre:"Curva Mancha (Cieneguilla)", referencia:"Curva Mancha, Cieneguilla", lat:-12.084545, lng:-76.8786751, aprox:true,
+    rutas:[ {corto:"Mol.", nombre:"Molinero", color:AMARILLO, colorNombre:"amarillo y verde", sirvePara:["Universidad","Centro de Lima"], destinos:["UNALM","Estación Canadá","Gamarra"]},
+            {corto:"A-V", nombre:"Buses amarillos y verdes grandes", color:VERDE, colorNombre:"amarillo y verde", sirvePara:["Centro de Lima"], destinos:["Gamarra"]} ] },
+  "p009": { nombre:"Bomberos (La Perla, Callao)", referencia:"Primeras cuadras de la Av. La Marina", lat:-12.0683242, lng:-77.11398460000001, aprox:false,
+    rutas:[ {corto:"Rojo", nombre:"Corredor Rojo", color:ROJO, colorNombre:"rojo", sirvePara:["Instituto"], destinos:["Instituto Aráoz Pinto (San Miguel)"]},
+            {corto:"201", nombre:"Ruta 201", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Instituto"], destinos:["Instituto Aráoz Pinto (San Miguel)"]} ] },
+  "p010": { nombre:"Salaverry con Av. El Ejército (Magdalena)", referencia:"Cruce de Salaverry con Av. El Ejército", lat:-12.1026972, lng:-77.0587022, aprox:false,
+    rutas:[ {corto:"Amé.", nombre:"América", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Instituto"], destinos:["Surco"]} ] },
+  "p011": { nombre:"Aurelio Souza 475 (Barranco)", referencia:"Av. Aurelio Souza 475", lat:-12.1402853, lng:-77.0139569, aprox:false,
+    rutas:[ {corto:"1113", nombre:"Ruta 1113", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Universidad"], destinos:["Universidad"]} ] },
+  "p012": { nombre:"Av. Prolongación Huaylas (Chorrillos)", referencia:"Huaylas, Chorrillos", lat:-12.1926005, lng:-77.0038852, aprox:true,
+    rutas:[ {corto:"73A", nombre:"Ruta 73A", color:AZUL, colorNombre:"azul", sirvePara:["Universidad"], destinos:["San Isidro","Primavera","Pueblo Libre","Salaverry"]},
+            {corto:"La T", nombre:"La T", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Universidad"], destinos:["San Isidro","Primavera","Pueblo Libre","Salaverry"]},
+            {corto:"Chama", nombre:"Chama", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Universidad"], destinos:["San Isidro","Primavera","Pueblo Libre","Salaverry"]} ] },
+  "p013": { nombre:"Av. Alejandro Bertello Bollati (Callao)", referencia:"Av. Bertello", lat:-11.997446, lng:-77.1122695, aprox:true,
+    rutas:[ {corto:"89", nombre:"Ruta 89 (La 89)", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Trabajo"], destinos:["Trabajo"]} ] },
+  "p014": { nombre:"Óvalo Huandoy (San Martín de Porres)", referencia:"Óvalo Huandoy", lat:-11.97664, lng:-77.08263, aprox:false,
+    rutas:[ {corto:"42", nombre:"Translicsa, la 42 y Evifasa", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Universidad"], destinos:["Universidad en el Rímac","Paradero Tupac Amaru"]} ] },
+  "p015": { nombre:"Paradero Las Palomas (Villa El Salvador)", referencia:"Alimentador Metropolitano, Av. Revolución", lat:-12.2282248, lng:-76.9277662, aprox:false,
+    rutas:[ {corto:"Amar.", nombre:"Metropolitano Amarillo", color:AMARILLO, colorNombre:"amarillo", sirvePara:["Instituto","Centro de Lima"], destinos:["Instituto en el Cercado de Lima"]},
+            {corto:"C", nombre:"Ruta C (8108)", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Instituto","Centro de Lima"], destinos:["Instituto en el Cercado de Lima"]} ] },
+  "p016": { nombre:"Paradero Centro – Ciudad del Deporte (Ventanilla)", referencia:"Av. Néstor Gambetta, paradero 8", lat:-11.887383999999999, lng:-77.1256995, aprox:true,
+    rutas:[ {corto:"La B", nombre:"Roma “La B”", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Universidad"], destinos:["Universidad en San Miguel"]} ] },
+  "p017": { nombre:"Óvalo José Granda (San Martín de Porres)", referencia:"Óvalo José Granda", lat:-12.0260808, lng:-77.0756668, aprox:true,
+    rutas:[ {corto:"1008", nombre:"Ruta 1008 (Carabayllo – Magdalena)", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Trabajo"], destinos:["Trabajo en San Martín de Porres"]} ] },
+  "p018": { nombre:"Av. Canadá 3909 (San Luis)", referencia:"Av. Canadá, cuadra 39", lat:-12.078724, lng:-76.9908021, aprox:false,
+    rutas:[ {corto:"CTI", nombre:"CTI", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Trabajo"], destinos:["Trabajo en Surquillo"]},
+            {corto:"Ate-R", nombre:"Ate – Rímac", color:AZUL, colorNombre:"azul", sirvePara:["Trabajo"], destinos:["Santa Anita (trabajo)","Miraflores","Barranco"]},
+            {corto:"W", nombre:"La W", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Trabajo"], destinos:["Santa Anita (trabajo)","Miraflores","Barranco"]},
+            {corto:"Verde", nombre:"Ruta verde de Av. Canadá / Ate–Callao", color:VERDE, colorNombre:"verde", sirvePara:["Trabajo"], destinos:["Santa Anita (trabajo)","Miraflores","Barranco"]},
+            {corto:"S.G.", nombre:"San Genaro", color:GRIS, colorNombre:"sin color anotado", sirvePara:["Trabajo"], destinos:["Santa Anita (trabajo)","Miraflores","Barranco"]} ] }
+};
+const PROPOSITOS = ["Universidad","Instituto","Trabajo","Centro de Lima"];
+/* ======================================================================= */
+
+const $ = id => document.getElementById(id);
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+const coincide = (a, b) => norm(a).includes(norm(b)) || norm(b).includes(norm(a));
+
+function paraderoActual(){
+  const p = new URLSearchParams(location.search).get("p");
+  return PARADEROS[p] ? p : Object.keys(PARADEROS)[0];
+}
+
+function iconoBus(color){
+  return `<svg width="58" height="42" viewBox="0 0 56 40" aria-hidden="true">
+    <rect x="2" y="4" width="52" height="28" rx="7" fill="${color}"/>
+    <rect x="8" y="9" width="12" height="9" rx="2" fill="#fff" opacity=".95"/>
+    <rect x="23" y="9" width="12" height="9" rx="2" fill="#fff" opacity=".95"/>
+    <rect x="38" y="9" width="10" height="9" rx="2" fill="#fff" opacity=".95"/>
+    <rect x="4" y="26" width="48" height="3" rx="1.5" fill="#000" opacity=".15"/>
+    <circle cx="14" cy="34" r="5" fill="#111"/><circle cx="42" cy="34" r="5" fill="#111"/>
+    <circle cx="14" cy="34" r="2" fill="#9ca3af"/><circle cx="42" cy="34" r="2" fill="#9ca3af"/>
+  </svg>`;
+}
+
+function mostrarParadero(id){
+  const p = PARADEROS[id];
+  $("nombre-paradero").innerHTML = p.nombre + (p.referencia ? `<div class="ref">Referencia: ${p.referencia}</div>` : "")
+    + (p.aprox ? `<div class="ref">Ubicación aproximada: confirma en el paradero.</div>` : "");
+  const cont = $("lista-buses");
+  cont.innerHTML = "";
+  p.rutas.forEach((r, i) => {
+    const div = document.createElement("div");
+    div.className = "tarjeta bus";
+    div.style.setProperty("--i", i + 1);
+    div.innerHTML = `
+      <div class="icono">${iconoBus(r.color)}</div>
+      <div class="badge" style="background:${r.color}">${r.corto}</div>
+      <div class="info">
+        <strong>${r.nombre}</strong>
+        <div class="colorTxt">Bus ${r.colorNombre}</div>
+        <div class="muted">Lugares a donde lleva:</div>
+        <ul>${r.destinos.map(d=>`<li>${d}</li>`).join("")}</ul>
+      </div>`;
+    cont.appendChild(div);
+  });
+}
+
+function buscar(){
+  const q = $("destino").value.trim();
+  const res = $("resultado");
+  if(!q){ res.innerHTML = `<div class="aviso">Escribe un destino primero.</div>`; return; }
+  const p = PARADEROS[paraderoActual()];
+  const coinciden = p.rutas.filter(r =>
+    r.destinos.some(d => coincide(d, q)) || r.sirvePara.some(s => coincide(s, q)));
+  if(coinciden.length === 0){
+    res.innerHTML = `<div class="aviso">No encontramos rutas de este paradero que vayan a "${q}". Prueba con otro lugar o pregunta en la oficina de transporte.</div>`;
+    return;
+  }
+  const linkMaps = "https://www.google.com/maps/dir/?api=1"
+    + "&origin=" + p.lat + "," + p.lng
+    + "&destination=" + encodeURIComponent(q + ", Lima, Perú")
+    + "&travelmode=transit";
+  res.innerHTML = `
+    <div class="resultado">
+      <h2>Buses que pueden llevarte a "${q}"</h2>
+      ${coinciden.map((r,i) => `<div class="tarjeta bus" style="--i:${i}">
+          <div class="badge" style="background:${r.color}">${r.corto}</div>
+          <div class="info"><strong>${r.nombre}</strong><div class="colorTxt">Bus ${r.colorNombre}</div></div></div>`).join("")}
+      <a class="btn" href="${linkMaps}" target="_blank" rel="noopener">Ver la ruta desde este paradero en Google Maps</a>
+      <p class="muted">Se abrirá Google Maps en una pestaña nueva. Confirma la ruta en el paradero antes de subir.</p>
+    </div>`;
+}
+
+function init(){
+  const sel = $("selector");
+  Object.entries(PARADEROS).forEach(([id,p]) => {
+    const o = document.createElement("option");
+    o.value = id; o.textContent = p.nombre; sel.appendChild(o);
+  });
+  const actual = paraderoActual();
+  sel.value = actual;
+  sel.addEventListener("change", () => {
+    history.replaceState(null, "", "?p=" + sel.value);
+    mostrarParadero(sel.value);
+  });
+  mostrarParadero(actual);
+
+  const dl = $("lista-destinos");
+  const lugares = new Set(PROPOSITOS);
+  Object.values(PARADEROS).forEach(p => p.rutas.forEach(r => r.destinos.forEach(d => lugares.add(d))));
+  lugares.forEach(d => { const o = document.createElement("option"); o.value = d; dl.appendChild(o); });
+
+  const chips = $("chips");
+  PROPOSITOS.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = t;
+    b.addEventListener("click", () => { $("destino").value = t; buscar(); });
+    chips.appendChild(b);
+  });
+
+  $("buscar").addEventListener("click", buscar);
+  $("destino").addEventListener("keydown", e => { if(e.key === "Enter") buscar(); });
+}
+init();
+</script>
+</body>
+</html>
