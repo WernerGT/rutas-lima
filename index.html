@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Consulta los buses que pasan por el paradero y cómo llegar a tu destino en Lima Metropolitana.">
+<meta name="description" content="Consulta los buses que pasan por el paradero, sus lugares principales y su recorrido en Google Maps.">
 <title>Rutas de buses – Lima</title>
 <style>
   :root{
@@ -29,7 +29,7 @@
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  main{max-width:640px;margin:0 auto;padding:0 16px 32px}
+  main{max-width:640px;margin:0 auto;padding:0 16px 36px}
 
   .hero{
     margin:0 -16px 8px;padding:24px 20px 30px;color:#fff;
@@ -46,70 +46,64 @@
   .lang-switch{display:flex;gap:6px;flex-shrink:0}
   .lang-btn{
     width:auto;margin:0;padding:6px 11px;font-size:.85rem;font-weight:800;border-radius:10px;
-    background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none;
+    background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none;cursor:pointer;
   }
   .lang-btn.active{background:#fff;color:#1e3a8a}
 
   h2{font-size:1.2rem;margin:1.4rem 0 .6rem}
   .muted{color:var(--muted)}
-  .aviso{background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:12px 14px;margin:14px 0;animation:aparecer .5s ease both}
+  .aviso{background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:12px 14px;margin:14px 0;animation:aparecer .5s ease both;font-size:.95rem}
 
   .tarjeta{
     background:var(--card);border:1px solid var(--line);border-radius:18px;
-    padding:16px;margin:12px 0;box-shadow:var(--shadow);
+    padding:16px;margin:14px 0;box-shadow:var(--shadow);
     animation:subir .5s ease both; animation-delay:calc(var(--i,0) * 70ms);
     transition:transform .2s ease, box-shadow .2s ease;
   }
   .tarjeta:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(15,23,42,.14)}
 
-  .bus{display:flex;align-items:center;gap:14px}
+  /* Estilo visual inspirado en las fichas de paradas de Google Maps */
+  .bus-card-header{display:flex;align-items:center;gap:12px}
   .bus .icono{flex:0 0 auto;animation:rodar 3.2s ease-in-out infinite}
   .bus-foto{width:76px;height:56px;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex:0 0 auto}
   .badge{
-    min-width:64px;text-align:center;font-weight:900;font-size:1.05rem;color:#fff;
-    border-radius:14px;padding:10px 6px;box-shadow:0 4px 12px rgba(0,0,0,.18);
+    min-width:68px;text-align:center;font-weight:900;font-size:1.05rem;color:#fff;
+    border-radius:10px;padding:8px 10px;box-shadow:0 3px 10px rgba(0,0,0,.18);
+    letter-spacing:.02em;
   }
   .info{flex:1}
-  .info strong{font-size:1.05rem}
-  .colorTxt{font-size:.95rem;color:var(--muted)}
-  ul{padding-left:1.2rem;margin:6px 0 0}
-  li{margin:2px 0}
+  .info strong{font-size:1.08rem;display:block}
+  .colorTxt{font-size:.92rem;color:var(--muted)}
 
-  .paradero-nombre{font-weight:800;font-size:1.1rem}
-  .ref{font-size:.96rem;margin-top:6px;color:var(--muted)}
-  .maps-directo{
-    display:inline-flex;align-items:center;gap:6px;margin-top:10px;
-    font-size:.92rem;font-weight:700;color:var(--accent);text-decoration:none;
+  .hitos-titulo{font-size:.92rem;font-weight:700;color:var(--muted);margin:12px 0 6px}
+  .hitos-tags{display:flex;flex-wrap:wrap;gap:6px}
+  .hito-tag{
+    background:var(--bg);border:1px solid var(--line);border-radius:999px;
+    padding:5px 11px;font-size:.9rem;font-weight:600;color:var(--fg);
   }
-  .maps-directo:hover{text-decoration:underline}
+
+  .btn-maps-bus{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;font:inherit;font-size:.98rem;font-weight:800;text-align:center;text-decoration:none;
+    padding:13px 14px;border:0;border-radius:12px;margin-top:14px;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-fg);
+    box-shadow:0 6px 14px rgba(29,78,216,.24);
+    transition:transform .15s ease, filter .2s ease;
+  }
+  .btn-maps-bus:hover{transform:translateY(-1px);filter:brightness(1.06)}
+  .btn-maps-bus:active{transform:scale(.98)}
+
+  .paradero-nombre{font-weight:800;font-size:1.12rem}
+  .ref{font-size:.95rem;margin-top:4px;color:var(--muted)}
 
   label{display:block;font-weight:700;margin:0 0 6px}
-  input,select{
-    width:100%;font:inherit;padding:14px 16px;border-radius:14px;
+  select{
+    width:100%;font:inherit;padding:13px 15px;border-radius:14px;
     border:2px solid var(--line);background:var(--bg);color:var(--fg);
     transition:border-color .2s, box-shadow .2s;
   }
-  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(59,130,246,.25);outline:none}
-  button,.btn{
-    display:block;width:100%;font:inherit;font-weight:800;text-align:center;text-decoration:none;
-    padding:15px;border:0;border-radius:14px;margin-top:12px;cursor:pointer;
-    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-fg);
-    box-shadow:0 8px 18px rgba(29,78,216,.28);
-    transition:transform .15s ease, box-shadow .2s ease, filter .2s ease;
-  }
-  button:hover,.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
-  button:active,.btn:active{transform:scale(.98)}
-  .btn-secundario{
-    background:var(--card);color:var(--accent);border:2px solid var(--accent);box-shadow:none;
-  }
+  select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(59,130,246,.25);outline:none}
   :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
-  .chip{width:auto;margin:0;padding:9px 14px;font-size:.95rem;border-radius:999px;background:var(--card);color:var(--accent);border:2px solid var(--accent);box-shadow:none}
-  .chip:hover{transform:translateY(-1px);filter:none;background:rgba(29,78,216,.06)}
-
-  .resultado{animation:subir .45s ease both}
-  .resultado h2{margin-top:.8rem}
 
   details.ayuda{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:14px 0;box-shadow:var(--shadow)}
   details.ayuda summary{font-weight:800;font-size:1.05rem;cursor:pointer;list-style:none}
@@ -141,38 +135,36 @@
     <div class="hero-top">
       <div>
         <h1 id="titulo">Rutas de buses – Lima</h1>
-        <p id="subtitulo">Escanea el código QR del paradero y mira qué buses pasan.</p>
+        <p id="subtitulo">Escanea el código QR del paradero, revisa los lugares importantes y abre la ruta en Google Maps.</p>
       </div>
       <div class="lang-switch" role="group" aria-label="Idioma / Language">
         <button type="button" class="lang-btn active" id="btn-es" onclick="cambiarIdioma('es')">ES</button>
         <button type="button" class="lang-btn" id="btn-en" onclick="cambiarIdioma('en')">EN</button>
       </div>
     </div>
-    <span class="pill"><span class="dot" aria-hidden="true"></span> <span id="pill-txt">Información accesible del paradero</span></span>
+    <span class="pill"><span class="dot" aria-hidden="true"></span> <span id="pill-txt">Consulta visual directa del paradero</span></span>
   </main>
 </header>
 
 <main>
   <div class="aviso" role="note" id="aviso-txt">
-    <strong>Información referencial.</strong> Los paraderos y buses provienen de encuestas a usuarios del transporte en Lima. Confirma el letrero antes de subir.
+    <strong>Información referencial.</strong> Los paraderos y buses provienen de encuestas a pasajeros en Lima. Confirma el letrero del bus antes de subir.
   </div>
 
   <details class="ayuda">
     <summary id="ayuda-titulo">¿Cómo usar esta página? (toca aquí)</summary>
     <ol id="ayuda-lista">
       <li>Escanea el código QR del paradero con la cámara de tu celular.</li>
-      <li>Mira la lista visual de buses que pasan por este paradero.</li>
-      <li>Escribe a dónde quieres ir en "¿A dónde quieres ir?", o toca un botón rápido.</li>
-      <li>Toca el botón azul para abrir Google Maps desde tu paradero exacto hasta tu destino.</li>
+      <li>Mira los buses que pasan por aquí y los <strong>lugares importantes</strong> a donde lleva cada uno.</li>
+      <li>Toca el botón azul <strong>"Ver recorrido en Google Maps"</strong> del bus que te sirve para ver toda su ruta en el mapa.</li>
     </ol>
-    <p class="muted" id="ayuda-nota">Todo funciona con texto claro, colores e imágenes. No necesitas escuchar ni preguntar a nadie.</p>
+    <p class="muted" id="ayuda-nota">Todo funciona con colores, botones e imágenes. No necesitas escribir nada ni preguntar a otras personas.</p>
   </details>
 
   <section aria-labelledby="h-paradero">
     <h2 id="h-paradero">Paradero actual</h2>
     <div class="tarjeta" style="--i:0">
       <div id="nombre-paradero" class="paradero-nombre"></div>
-      <div id="link-ubicacion-paradero"></div>
       <label for="selector" class="muted" id="lbl-selector" style="font-weight:400;margin-top:12px">Cambiar paradero (para pruebas y encuestas)</label>
       <select id="selector"></select>
 
@@ -191,36 +183,40 @@
     <div id="lista-buses"></div>
   </section>
 
-  <section aria-labelledby="h-buscar">
-    <h2 id="h-buscar">¿A dónde quieres ir?</h2>
-    <label for="destino" id="lbl-destino">Escribe una avenida, distrito o lugar (o toca un botón)</label>
-    <input id="destino" list="lista-destinos" placeholder="Ej.: Universidad, Trabajo, Miraflores, San Miguel" autocomplete="off">
-    <datalist id="lista-destinos"></datalist>
-    <div class="chips" id="chips" aria-label="Lugares frecuentes"></div>
-    <button id="buscar" type="button">Buscar ruta y abrir en Google Maps</button>
-    <div id="resultado" aria-live="polite"></div>
-  </section>
-
   <footer id="footer-txt">
     Tesis UNFV: Sistema de consulta de rutas de buses con código QR para el acceso a información del transporte público en Lima Metropolitana.
   </footer>
 </main>
 
 <script>
-/* ===================== DATOS COMPLETOS DEL EXCEL (27 paraderos válidos de Lima) =====================
-   Cada paradero incluye:
-   - nombre, referencia, lat, lng (coordenadas reales para conectar directo con Google Maps)
-   - rutas: corto, nombre, color, colorNombre, imagen (opcional: ej. "img/201.jpg"), sirvePara, destinos
-==================================================================================================== */
-const ROJO="#dc2626", VERDE="#047857", AZUL="#1d4ed8", AMARILLO="#d97706", MORADO="#7c3aed", GRIS="#475569";
+/* ===================== DATOS DE PARADEROS Y RUTAS (27 PARADEROS DE LIMA) =====================
+   Cada ruta muestra:
+   - corto: código o número que aparece en el letrero / Google Maps (ej. 204, 73A, IO57B, 1449)
+   - nombre: nombre comercial o corredor
+   - color / colorNombre: color distintivo del bus
+   - lugaresImportantes: hitos reconocidos (universidades, avenidas principales, estaciones, centros comerciales)
+   - destinoMaps: destino principal de la línea para trazar la ruta en Google Maps desde este paradero
+================================================================================================ */
+const ROJO="#dc2626", VERDE="#047857", AZUL="#1d4ed8", AMARILLO="#d97706", MORADO="#7c3aed", CELESTE="#0284c7", GRIS="#475569";
 
 const PARADEROS = {
   "p001": {
     nombre: "Av. Aviación con Av. Javier Prado (San Borja)",
-    referencia: "Av. Javier Prado Este, cuadra 16",
+    referencia: "Estación La Cultura / Av. Javier Prado Este cdra. 16",
     lat: -12.0884106, lng: -77.0039122, aprox: false,
     rutas: [
-      { corto: "Rojo", nombre: "Corredor Rojo (201, 204, 206 y 209)", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg", sirvePara: ["Trabajo", "Universidad"], destinos: ["Trabajo en La Molina", "Av. Javier Prado", "San Isidro", "La Marina"] }
+      { corto: "201", nombre: "Corredor Rojo 201", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
+        lugaresImportantes: ["Óvalo Huarochirí (La Molina)", "Universidad de Lima", "Jockey Plaza", "Av. Javier Prado", "Av. La Marina", "Plaza San Miguel"],
+        destinoMaps: "Óvalo Huarochirí, La Molina, Lima" },
+      { corto: "204", nombre: "Corredor Rojo 204", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
+        lugaresImportantes: ["Musa (La Molina)", "Av. Javier Prado", "San Isidro", "Av. La Marina", "Plaza San Miguel"],
+        destinoMaps: "Av. La Marina con Av. Universitaria, San Miguel, Lima" },
+      { corto: "206", nombre: "Corredor Rojo 206", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
+        lugaresImportantes: ["Av. Los Fresnos (La Molina)", "Universidad de Lima", "Jockey Plaza", "Av. Petit Thouars"],
+        destinoMaps: "Av. Los Fresnos, La Molina, Lima" },
+      { corto: "209", nombre: "Corredor Rojo 209", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
+        lugaresImportantes: ["Tagore (Ate)", "Universidad de Lima", "Av. Javier Prado", "UNMSM (Universidad San Marcos)"],
+        destinoMaps: "Universidad Nacional Mayor de San Marcos, Lima" }
     ]
   },
   "p002": {
@@ -228,7 +224,9 @@ const PARADEROS = {
     referencia: "Inicio del Corredor Rojo 206, La Molina",
     lat: -12.114030, lng: -76.936370, aprox: false,
     rutas: [
-      { corto: "206", nombre: "Corredor Rojo 206", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg", sirvePara: ["Instituto", "Universidad"], destinos: ["Instituto en Santiago de Surco", "Av. Javier Prado", "San Borja"] }
+      { corto: "206", nombre: "Corredor Rojo 206", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
+        lugaresImportantes: ["Universidad de Lima", "Jockey Plaza (Surco)", "Av. Javier Prado", "San Borja", "Av. Petit Thouars"],
+        destinoMaps: "Jockey Plaza, Santiago de Surco, Lima" }
     ]
   },
   "p003": {
@@ -236,7 +234,9 @@ const PARADEROS = {
     referencia: "Av. Alipio Ponce, SJM",
     lat: -12.1694848, lng: -76.9866277, aprox: false,
     rutas: [
-      { corto: "73A", nombre: "Ruta 73A (ETUPSA)", color: AZUL, colorNombre: "azul y blanco", imagen: "img/73a.jpg", sirvePara: ["Trabajo", "Universidad"], destinos: ["Trabajo en Miraflores", "Surco", "San Isidro", "Lince"] }
+      { corto: "73A", nombre: "Ruta 73A (ETUPSA)", color: AZUL, colorNombre: "azul y blanco", imagen: "img/73a.jpg",
+        lugaresImportantes: ["Óvalo Higuereta", "Av. Benavides (Miraflores)", "Parque Kennedy", "San Isidro", "Av. Arenales", "Centro de Lima"],
+        destinoMaps: "Parque Kennedy, Miraflores, Lima" }
     ]
   },
   "p004": {
@@ -244,8 +244,12 @@ const PARADEROS = {
     referencia: "Puente sobre la Panamericana Sur",
     lat: -12.168670, lng: -76.979180, aprox: false,
     rutas: [
-      { corto: "8511", nombre: "Bus 8511", color: VERDE, colorNombre: "verde / blanco", imagen: "img/8511.jpg", sirvePara: ["Universidad"], destinos: ["Universidad Científica del Sur (Villa El Salvador)", "Panamericana Sur"] },
-      { corto: "1280", nombre: "Bus 1280 / 1125", color: GRIS, colorNombre: "transporte urbano", imagen: "img/1280.jpg", sirvePara: ["Trabajo"], destinos: ["Trabajo en Villa María del Triunfo (Curva de Tablada)"] }
+      { corto: "8511", nombre: "Bus 8511", color: VERDE, colorNombre: "verde / blanco", imagen: "img/8511.jpg",
+        lugaresImportantes: ["Panamericana Sur", "Villa El Salvador", "Universidad Científica del Sur (UCSUR)"],
+        destinoMaps: "Universidad Científica del Sur, Villa El Salvador, Lima" },
+      { corto: "1280", nombre: "Bus 1280 / 1125", color: GRIS, colorNombre: "transporte urbano", imagen: "img/1280.jpg",
+        lugaresImportantes: ["Ciudad de Dios", "Av. Pachacútec", "Curva de Tablada (Villa María del Triunfo)"],
+        destinoMaps: "Tablada de Lurín, Villa María del Triunfo, Lima" }
     ]
   },
   "p005": {
@@ -253,7 +257,9 @@ const PARADEROS = {
     referencia: "Cruce con CT Vargas Machuca, San Juan de Miraflores",
     lat: -12.162950, lng: -76.968420, aprox: false,
     rutas: [
-      { corto: "1280", nombre: "Bus 1280 o 1125", color: GRIS, colorNombre: "transporte urbano", sirvePara: ["Trabajo"], destinos: ["Curva de Tablada (Villa María del Triunfo)", "Av. Los Héroes"] }
+      { corto: "1280", nombre: "Bus 1280 o 1125", color: GRIS, colorNombre: "transporte urbano",
+        lugaresImportantes: ["Av. Los Héroes", "Hospital María Auxiliadora", "Av. Pachacútec", "Curva de Tablada (VMT)"],
+        destinoMaps: "Tablada de Lurín, Villa María del Triunfo, Lima" }
     ]
   },
   "p006": {
@@ -261,9 +267,15 @@ const PARADEROS = {
     referencia: "Huertos de Manchay, sector B",
     lat: -12.1128679, lng: -76.873812, aprox: false,
     rutas: [
-      { corto: "204", nombre: "Corredor Rojo 204", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg", sirvePara: ["Universidad"], destinos: ["Universidad en Pueblo Libre y Breña", "Av. La Marina", "Javier Prado"] },
-      { corto: "S-P", nombre: "Salamanca – Parral", color: AZUL, colorNombre: "azul / blanco", sirvePara: ["Universidad"], destinos: ["Universidad en Pueblo Libre y Breña"] },
-      { corto: "CTI", nombre: "Ruta CTI", color: GRIS, colorNombre: "transporte urbano", sirvePara: ["Trabajo"], destinos: ["Santa Anita"] }
+      { corto: "204", nombre: "Corredor Rojo 204", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
+        lugaresImportantes: ["La Molina", "Av. Javier Prado", "Av. Brasil (Pueblo Libre / Breña)", "Av. La Marina", "Plaza San Miguel"],
+        destinoMaps: "Av. Brasil con Av. Javier Prado, Pueblo Libre, Lima" },
+      { corto: "S-P", nombre: "Salamanca – Parral", color: AZUL, colorNombre: "azul / blanco",
+        lugaresImportantes: ["Salamanca", "Av. Canadá", "Pueblo Libre", "Breña"],
+        destinoMaps: "Pueblo Libre, Lima" },
+      { corto: "IO57B", nombre: "Bus CTI (IO57B)", color: VERDE, colorNombre: "verde / blanco",
+        lugaresImportantes: ["Óvalo Santa Anita", "Av. Canadá", "Av. Universitaria", "PUCP (Univ. Católica)", "Parque de las Leyendas (Zoológico)"],
+        destinoMaps: "Pontificia Universidad Católica del Perú, San Miguel, Lima" }
     ]
   },
   "p007": {
@@ -271,7 +283,9 @@ const PARADEROS = {
     referencia: "Av. Víctor Malásquez, Manchay",
     lat: -12.126540, lng: -76.868910, aprox: true,
     rutas: [
-      { corto: "CTI", nombre: "Buses hacia Santa Anita / La Molina", color: GRIS, colorNombre: "transporte urbano", sirvePara: ["Trabajo"], destinos: ["Santa Anita", "Óvalo Santa Anita"] }
+      { corto: "IO57B", nombre: "Bus CTI (IO57B)", color: VERDE, colorNombre: "verde / blanco",
+        lugaresImportantes: ["Manchay", "La Molina", "Óvalo Santa Anita", "Av. Canadá", "PUCP (Univ. Católica)", "Parque de las Leyendas"],
+        destinoMaps: "Óvalo Santa Anita, Santa Anita, Lima" }
     ]
   },
   "p008": {
@@ -279,7 +293,9 @@ const PARADEROS = {
     referencia: "Av. Isabel Chimpu Ocllo",
     lat: -11.8955827, lng: -77.0358525, aprox: true,
     rutas: [
-      { corto: "F", nombre: "Ruta “F” (1021)", color: AZUL, colorNombre: "azul / amarillo", sirvePara: ["Universidad"], destinos: ["Universidad en San Miguel", "Av. Universitaria"] }
+      { corto: "1021", nombre: "Ruta “F” (1021)", color: AZUL, colorNombre: "azul / amarillo",
+        lugaresImportantes: ["Av. Universitaria", "Los Olivos", "UNMSM (San Marcos)", "PUCP (Univ. Católica)", "Plaza San Miguel"],
+        destinoMaps: "Plaza San Miguel, San Miguel, Lima" }
     ]
   },
   "p009": {
@@ -287,7 +303,9 @@ const PARADEROS = {
     referencia: "Panamericana Norte – Escuela PNP",
     lat: -11.911420, lng: -77.071850, aprox: false,
     rutas: [
-      { corto: "1240", nombre: "Ancón – Ruta 1240", color: VERDE, colorNombre: "verde / blanco", sirvePara: ["Trabajo"], destinos: ["Puente Piedra", "Panamericana Norte"] }
+      { corto: "1240", nombre: "Ancón – Ruta 1240", color: VERDE, colorNombre: "verde / blanco",
+        lugaresImportantes: ["Óvalo Puente Piedra", "Panamericana Norte", "MegaPlaza", "Plaza Norte"],
+        destinoMaps: "Óvalo Puente Piedra, Puente Piedra, Lima" }
     ]
   },
   "p010": {
@@ -295,7 +313,9 @@ const PARADEROS = {
     referencia: "Av. Túpac Amaru, Comas",
     lat: -11.936780, lng: -77.049120, aprox: true,
     rutas: [
-      { corto: "13", nombre: "Bus Santa Rosa 13", color: VERDE, colorNombre: "verde", sirvePara: ["Centro de Lima"], destinos: ["Av. Abancay", "Centro de Lima"] }
+      { corto: "13", nombre: "Bus Santa Rosa 13", color: VERDE, colorNombre: "verde",
+        lugaresImportantes: ["Av. Túpac Amaru", "UNI (Univ. Nacional de Ingeniería)", "Plaza Ramón Castilla", "Av. Abancay (Centro de Lima)"],
+        destinoMaps: "Av. Abancay, Cercado de Lima, Lima" }
     ]
   },
   "p011": {
@@ -303,23 +323,32 @@ const PARADEROS = {
     referencia: "Cruce Av. Habich con Panamericana Norte",
     lat: -12.012890, lng: -77.056740, aprox: false,
     rutas: [
-      { corto: "PN", nombre: "Buses Panamericana Norte / Alimentadores", color: AMARILLO, colorNombre: "amarillo / naranja", sirvePara: ["Trabajo", "Centro de Lima"], destinos: ["Plaza Norte", "MegaPlaza", "Independencia"] }
+      { corto: "PN", nombre: "Buses Panamericana Norte", color: AMARILLO, colorNombre: "amarillo / naranja",
+        lugaresImportantes: ["Plaza Norte", "MegaPlaza (Independencia)", "Óvalo Izaguirre", "Panamericana Norte"],
+        destinoMaps: "MegaPlaza Independencia, Lima" }
     ]
   },
   "p012": {
-    nombre: "Av. Pacasmayo (San Martín de Porres)",
-    referencia: "Av. Pacasmayo, SMP",
-    lat: -12.0226634, lng: -77.0915072, aprox: true,
+    nombre: "Av. Pacasmayo / Quilca (San Martín de Porres)",
+    referencia: "Paradero Quilca con Av. Pacasmayo",
+    lat: -12.0225549, lng: -77.0922003, aprox: false,
     rutas: [
-      { corto: "C", nombre: "Ruta C", color: GRIS, colorNombre: "transporte urbano", sirvePara: ["Trabajo"], destinos: ["Av. Carlos Izaguirre", "Los Olivos"] }
+      { corto: "1449", nombre: "Ruta 1449", color: VERDE, colorNombre: "verde",
+        lugaresImportantes: ["Av. Pacasmayo", "Av. Carlos Izaguirre", "Municipalidad de Los Olivos", "MegaPlaza"],
+        destinoMaps: "Av. Carlos Izaguirre con Av. Universitaria, Los Olivos, Lima" }
     ]
   },
   "p013": {
-    nombre: "Óvalo Huandoy (San Martín de Porres)",
-    referencia: "Cruce Av. Huandoy con Av. Marañón / Naranjal",
-    lat: -11.976640, lng: -77.082630, aprox: false,
+    nombre: "Óvalo Huandoy (San Martín de Porres / Los Olivos)",
+    referencia: "Cruce Av. Huandoy con Av. Naranjal",
+    lat: -11.9765664, lng: -77.0830262, aprox: false,
     rutas: [
-      { corto: "42", nombre: "Translicsa, La 42 y Evifasa (A / B)", color: AZUL, colorNombre: "azul / celeste", sirvePara: ["Universidad"], destinos: ["Universidad en el Rímac (UNI)", "Paradero Túpac Amaru"] }
+      { corto: "1024", nombre: "Ruta 1024 / Evifasa", color: CELESTE, colorNombre: "celeste / azul",
+        lugaresImportantes: ["Av. Naranjal", "Av. Túpac Amaru", "UNI (Univ. Nacional de Ingeniería)", "Rímac"],
+        destinoMaps: "Universidad Nacional de Ingeniería, Rímac, Lima" },
+      { corto: "1037", nombre: "Translicsa / La 42", color: VERDE, colorNombre: "verde / azul",
+        lugaresImportantes: ["Av. Universitaria", "Av. Túpac Amaru", "Rímac", "Centro de Lima"],
+        destinoMaps: "Av. Túpac Amaru, Rímac, Lima" }
     ]
   },
   "p014": {
@@ -327,7 +356,9 @@ const PARADEROS = {
     referencia: "Cruce Av. José Granda con Av. Universitaria",
     lat: -12.0260808, lng: -77.0756668, aprox: false,
     rutas: [
-      { corto: "1008", nombre: "Ruta 1008 (Carabayllo – Magdalena)", color: GRIS, colorNombre: "transporte urbano", sirvePara: ["Trabajo", "Universidad"], destinos: ["Trabajo en San Martín de Porres", "Av. Universitaria", "Magdalena"] }
+      { corto: "1008", nombre: "Ruta 1008 (Carabayllo – Magdalena)", color: GRIS, colorNombre: "transporte urbano",
+        lugaresImportantes: ["Av. Universitaria", "UNMSM (San Marcos)", "PUCP (Univ. Católica)", "Plaza San Miguel", "Mercado de Magdalena"],
+        destinoMaps: "Mercado de Magdalena del Mar, Lima" }
     ]
   },
   "p015": {
@@ -335,8 +366,12 @@ const PARADEROS = {
     referencia: "Carretera a Cieneguilla – Curva Mancha",
     lat: -12.084545, lng: -76.8786751, aprox: true,
     rutas: [
-      { corto: "Mol.", nombre: "Molinero", color: AMARILLO, colorNombre: "amarillo y verde", sirvePara: ["Universidad", "Centro de Lima"], destinos: ["UNALM (La Molina)", "Estación Canadá", "Gamarra"] },
-      { corto: "A-V", nombre: "Buses amarillos y verdes grandes", color: VERDE, colorNombre: "amarillo y verde", sirvePara: ["Centro de Lima"], destinos: ["Gamarra", "La Victoria"] }
+      { corto: "Mol.", nombre: "Empresa Molinero", color: AMARILLO, colorNombre: "amarillo y verde",
+        lugaresImportantes: ["Universidad Nacional Agraria La Molina (UNALM)", "Av. Javier Prado", "Estación Canadá", "Gamarra (La Victoria)"],
+        destinoMaps: "Universidad Nacional Agraria La Molina, Lima" },
+      { corto: "A-V", nombre: "Buses Amarillos y Verdes", color: VERDE, colorNombre: "amarillo y verde",
+        lugaresImportantes: ["La Molina", "Av. Nicolás Ayllón", "Emporio Comercial de Gamarra"],
+        destinoMaps: "Gamarra, La Victoria, Lima" }
     ]
   },
   "p016": {
@@ -344,8 +379,12 @@ const PARADEROS = {
     referencia: "Primeras cuadras de la Av. La Marina, La Perla",
     lat: -12.0683242, lng: -77.1139846, aprox: false,
     rutas: [
-      { corto: "Rojo", nombre: "Corredor Rojo", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg", sirvePara: ["Instituto", "Universidad"], destinos: ["Instituto Aráoz Pinto (San Miguel)", "Universidad en San Miguel", "Universidad en San Martín de Porres"] },
-      { corto: "201", nombre: "Ruta 201 y líneas autorizadas ATU", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg", sirvePara: ["Instituto", "Universidad"], destinos: ["Instituto Aráoz Pinto (San Miguel)", "Av. La Marina"] }
+      { corto: "201", nombre: "Corredor Rojo 201", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
+        lugaresImportantes: ["IESTP María Rosario Aráoz Pinto", "Plaza San Miguel", "Av. La Marina", "Av. Javier Prado", "Jockey Plaza", "La Molina"],
+        destinoMaps: "IESTP Maria Rosario Araoz Pinto, San Miguel, Lima" },
+      { corto: "209", nombre: "Corredor Rojo 209", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
+        lugaresImportantes: ["Av. La Marina", "Av. Universitaria", "UNMSM (San Marcos)", "Av. Javier Prado"],
+        destinoMaps: "Plaza San Miguel, San Miguel, Lima" }
     ]
   },
   "p017": {
@@ -353,7 +392,9 @@ const PARADEROS = {
     referencia: "Av. Alejandro Bertello Bollati, Callao",
     lat: -11.997446, lng: -77.1122695, aprox: true,
     rutas: [
-      { corto: "89", nombre: "Ruta 89 (La 89)", color: GRIS, colorNombre: "transporte urbano", sirvePara: ["Trabajo"], destinos: ["Trabajo en Callao / Lima"] }
+      { corto: "89", nombre: "Ruta 89 (La 89)", color: GRIS, colorNombre: "transporte urbano",
+        lugaresImportantes: ["Av. Tomás Valle", "Aeropuerto Jorge Chávez", "Av. Colonial", "Centro de Lima"],
+        destinoMaps: "Av. Tomás Valle, Callao" }
     ]
   },
   "p018": {
@@ -361,7 +402,9 @@ const PARADEROS = {
     referencia: "Av. Néstor Gambetta, Paradero 8",
     lat: -11.887384, lng: -77.1256995, aprox: true,
     rutas: [
-      { corto: "La B", nombre: "Roma “La B”", color: VERDE, colorNombre: "verde / blanco", sirvePara: ["Universidad"], destinos: ["Universidad en San Miguel", "Av. La Marina"] }
+      { corto: "La B", nombre: "Empresa Roma “La B”", color: VERDE, colorNombre: "verde / blanco",
+        lugaresImportantes: ["Av. Néstor Gambetta", "Óvalo Cantolao", "Av. Faucett", "Av. La Marina", "Plaza San Miguel"],
+        destinoMaps: "Plaza San Miguel, San Miguel, Lima" }
     ]
   },
   "p019": {
@@ -369,15 +412,22 @@ const PARADEROS = {
     referencia: "Cruce de Av. Salaverry con Av. Del Ejército",
     lat: -12.1026972, lng: -77.0587022, aprox: false,
     rutas: [
-      { corto: "Amé.", nombre: "Empresa América", color: MORADO, colorNombre: "morado / blanco", sirvePara: ["Instituto", "Trabajo"], destinos: ["Santiago de Surco", "Miraflores"] }
+      { corto: "Amé.", nombre: "Empresa América", color: MORADO, colorNombre: "morado / blanco",
+        lugaresImportantes: ["Av. Del Ejército", "Malecón de Miraflores", "Óvalo Gutiérrez", "Santiago de Surco"],
+        destinoMaps: "Santiago de Surco, Lima" }
     ]
   },
   "p020": {
-    nombre: "Av. Javier Prado (San Isidro)",
-    referencia: "Av. Javier Prado Oeste / Este, San Isidro",
-    lat: -12.091850, lng: -77.028940, aprox: false,
+    nombre: "Paradero Orquídeas – Av. Javier Prado (San Isidro)",
+    referencia: "Av. Javier Prado Este con Calle Las Orquídeas",
+    lat: -12.0916386, lng: -77.0300531, aprox: false,
     rutas: [
-      { corto: "Rojo", nombre: "Corredor Rojo (201, 204, 206, 209)", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg", sirvePara: ["Trabajo"], destinos: ["Trabajo en Magdalena", "Av. La Marina", "La Molina"] }
+      { corto: "201", nombre: "Corredor Rojo 201", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
+        lugaresImportantes: ["Av. Javier Prado Oeste", "Av. Pershing", "Av. La Marina", "Plaza San Miguel", "Magdalena"],
+        destinoMaps: "Av. La Marina, Magdalena del Mar, Lima" },
+      { corto: "204", nombre: "Corredor Rojo 204", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
+        lugaresImportantes: ["Av. Javier Prado", "Av. Brasil", "Av. La Marina", "Plaza San Miguel"],
+        destinoMaps: "Plaza San Miguel, San Miguel, Lima" }
     ]
   },
   "p021": {
@@ -385,7 +435,9 @@ const PARADEROS = {
     referencia: "Av. Aurelio Souza, cuadra 4",
     lat: -12.1402853, lng: -77.0139569, aprox: false,
     rutas: [
-      { corto: "1113", nombre: "Ruta 1113", color: GRIS, colorNombre: "transporte urbano", sirvePara: ["Universidad"], destinos: ["Universidad", "Chorrillos / Miraflores"] }
+      { corto: "1113", nombre: "Ruta 1113", color: GRIS, colorNombre: "transporte urbano",
+        lugaresImportantes: ["Plaza Butters (Barranco)", "Av. República de Panamá", "Miraflores", "Universidades de Surco / Chorrillos"],
+        destinoMaps: "Miraflores, Lima" }
     ]
   },
   "p022": {
@@ -393,17 +445,22 @@ const PARADEROS = {
     referencia: "Av. Huaylas, Chorrillos",
     lat: -12.1926005, lng: -77.0038852, aprox: true,
     rutas: [
-      { corto: "73A", nombre: "Ruta 73A", color: AZUL, colorNombre: "azul y blanco", imagen: "img/73a.jpg", sirvePara: ["Universidad"], destinos: ["San Isidro", "Av. Primavera", "Pueblo Libre", "Av. Salaverry"] },
-      { corto: "La T", nombre: "La T", color: GRIS, colorNombre: "transporte urbano", sirvePara: ["Universidad"], destinos: ["San Isidro", "Av. Primavera", "Pueblo Libre", "Av. Salaverry"] },
-      { corto: "Chama", nombre: "Empresa Chama", color: ROJO, colorNombre: "rojo / verde", sirvePara: ["Universidad"], destinos: ["San Isidro", "Av. Primavera", "Pueblo Libre", "Av. Salaverry"] }
+      { corto: "73A", nombre: "Ruta 73A (ETUPSA)", color: AZUL, colorNombre: "azul y blanco", imagen: "img/73a.jpg",
+        lugaresImportantes: ["Barranco", "Miraflores", "San Isidro", "Av. Salaverry", "Hospital Rebagliati", "Pueblo Libre"],
+        destinoMaps: "Av. Salaverry, Jesús María, Lima" },
+      { corto: "Chama", nombre: "Empresa Chama", color: ROJO, colorNombre: "rojo / verde",
+        lugaresImportantes: ["Óvalo Higuereta", "Av. Primavera (UPC / ESAN)", "San Isidro", "Pueblo Libre"],
+        destinoMaps: "Av. Primavera, Santiago de Surco, Lima" }
     ]
   },
   "p023": {
     nombre: "Av. Primavera / Jockey Plaza (Santiago de Surco)",
-    referencia: "Av. Primavera cruce con Av. Manuel Olguín / Jockey Plaza",
+    referencia: "Av. Primavera cruce con Av. Manuel Olguín",
     lat: -12.086740, lng: -76.976820, aprox: false,
     rutas: [
-      { corto: "ATU", nombre: "Buses autorizados y corredores (incluye pase CONADIS)", color: ROJO, colorNombre: "rojo / azul", sirvePara: ["Trabajo", "Centro de Lima"], destinos: ["Av. Arequipa", "Av. Primavera", "Jockey Plaza", "Miraflores"] }
+      { corto: "ATU", nombre: "Buses Autorizados (incluye pase CONADIS)", color: ROJO, colorNombre: "rojo / azul",
+        lugaresImportantes: ["Jockey Plaza", "Universidad de Lima", "Av. Primavera", "Av. Arequipa", "Miraflores"],
+        destinoMaps: "Av. Arequipa, Miraflores, Lima" }
     ]
   },
   "p024": {
@@ -411,7 +468,9 @@ const PARADEROS = {
     referencia: "Cruce Av. Ayacucho con Av. Marsano, Surco",
     lat: -12.138450, lng: -76.998620, aprox: false,
     rutas: [
-      { corto: "Centro", nombre: "Rutas hacia Av. Abancay / Barrios Altos", color: AMARILLO, colorNombre: "amarillo / naranja", sirvePara: ["Trabajo", "Centro de Lima"], destinos: ["Trabajo en Barrios Altos", "Centro de Lima", "Av. Abancay"] }
+      { corto: "Centro", nombre: "Rutas hacia Av. Abancay / Barrios Altos", color: AMARILLO, colorNombre: "amarillo / naranja",
+        lugaresImportantes: ["Óvalo Higuereta", "Av. Aviación", "Av. Abancay", "Congreso / Centro de Lima", "Barrios Altos"],
+        destinoMaps: "Barrios Altos, Cercado de Lima, Lima" }
     ]
   },
   "p025": {
@@ -419,8 +478,12 @@ const PARADEROS = {
     referencia: "Av. Separadora Industrial / Av. Revolución, VES",
     lat: -12.2282248, lng: -76.9277662, aprox: false,
     rutas: [
-      { corto: "Amar.", nombre: "Alimentador Metropolitano Amarillo", color: AMARILLO, colorNombre: "amarillo", sirvePara: ["Instituto", "Centro de Lima"], destinos: ["Instituto en el Cercado de Lima", "Estación Matellini", "Centro de Lima"] },
-      { corto: "C", nombre: "Ruta C (8108)", color: GRIS, colorNombre: "transporte urbano", sirvePara: ["Instituto", "Centro de Lima"], destinos: ["Instituto en el Cercado de Lima"] }
+      { corto: "AS-04", nombre: "Alimentador Metropolitano Villa El Salvador", color: AMARILLO, colorNombre: "amarillo",
+        lugaresImportantes: ["Estación Matellini (Chorrillos)", "Conexión Troncal Metropolitano", "Estación Central (Cercado de Lima)"],
+        destinoMaps: "Estación Central Metropolitano, Cercado de Lima, Lima" },
+      { corto: "8108", nombre: "Ruta C (8108)", color: GRIS, colorNombre: "transporte urbano",
+        lugaresImportantes: ["Villa El Salvador", "San Juan de Miraflores", "Cercado de Lima"],
+        destinoMaps: "Cercado de Lima, Lima" }
     ]
   },
   "p026": {
@@ -428,7 +491,9 @@ const PARADEROS = {
     referencia: "Zona Alemana, San Juan de Miraflores",
     lat: -12.158340, lng: -76.974210, aprox: true,
     rutas: [
-      { corto: "LIP", nombre: "Empresa LIPETSA (acepta carné / pase)", color: ROJO, colorNombre: "rojo / blanco", sirvePara: ["Trabajo", "Centro de Lima"], destinos: ["Panamericana Sur", "Vía Evitamiento", "Centro de Lima"] }
+      { corto: "LIP", nombre: "Empresa LIPETSA (acepta carné CONADIS)", color: ROJO, colorNombre: "rojo / blanco",
+        lugaresImportantes: ["Panamericana Sur", "Puente Primavera", "Jockey Plaza", "Vía Evitamiento", "Acho / Centro de Lima"],
+        destinoMaps: "Puente Acho, Rímac, Lima" }
     ]
   },
   "p027": {
@@ -436,85 +501,65 @@ const PARADEROS = {
     referencia: "Av. Canadá, cuadra 39",
     lat: -12.078724, lng: -76.9908021, aprox: false,
     rutas: [
-      { corto: "CTI", nombre: "Ruta CTI", color: GRIS, colorNombre: "transporte urbano", sirvePara: ["Trabajo"], destinos: ["Trabajo en Surquillo"] },
-      { corto: "Ate-R", nombre: "Ate – Rímac", color: AZUL, colorNombre: "azul", sirvePara: ["Trabajo"], destinos: ["Santa Anita (trabajo)", "Miraflores", "Barranco"] },
-      { corto: "W", nombre: "La W", color: GRIS, colorNombre: "transporte urbano", sirvePara: ["Trabajo"], destinos: ["Santa Anita (trabajo)", "Miraflores", "Barranco"] },
-      { corto: "Verde", nombre: "Ruta verde de Av. Canadá / Ate–Callao", color: VERDE, colorNombre: "verde", sirvePara: ["Trabajo"], destinos: ["Santa Anita (trabajo)", "Miraflores", "Barranco"] },
-      { corto: "S.G.", nombre: "San Genaro", color: GRIS, colorNombre: "transporte urbano", sirvePara: ["Trabajo"], destinos: ["Santa Anita (trabajo)", "Miraflores", "Barranco"] }
+      { corto: "IO57B", nombre: "Bus CTI (IO57B)", color: VERDE, colorNombre: "verde / blanco",
+        lugaresImportantes: ["Av. Canadá", "Av. Universitaria", "PUCP (Univ. Católica)", "Parque de las Leyendas (Zoológico)", "Óvalo Santa Anita"],
+        destinoMaps: "Pontificia Universidad Católica del Perú, San Miguel, Lima" },
+      { corto: "Ate-R", nombre: "Bus Ate – Rímac", color: AZUL, colorNombre: "azul",
+        lugaresImportantes: ["Óvalo Santa Anita", "Av. Canadá", "Miraflores", "Barranco"],
+        destinoMaps: "Óvalo Santa Anita, Santa Anita, Lima" },
+      { corto: "Verde", nombre: "Ruta Verde Av. Canadá (Ate – Callao)", color: VERDE, colorNombre: "verde",
+        lugaresImportantes: ["Santa Anita", "Av. Canadá", "Lince", "Av. La Marina", "Callao"],
+        destinoMaps: "Av. La Marina, San Miguel, Lima" }
     ]
   }
 };
-
-const PROPOSITOS = ["Universidad", "Instituto", "Trabajo", "Centro de Lima"];
 
 /* ===================== DICCIONARIO BILINGÜE ES / EN ===================== */
 const I18N = {
   es: {
     titulo: "Rutas de buses – Lima",
-    subtitulo: "Escanea el código QR del paradero y mira qué buses pasan.",
-    pill: "Información accesible del paradero",
-    aviso: "<strong>Información referencial.</strong> Los paraderos y buses provienen de encuestas a usuarios del transporte en Lima. Confirma el letrero antes de subir.",
+    subtitulo: "Escanea el código QR del paradero, revisa los lugares importantes y abre la ruta en Google Maps.",
+    pill: "Consulta visual directa del paradero",
+    aviso: "<strong>Información referencial.</strong> Los paraderos y buses provienen de encuestas a pasajeros en Lima. Confirma el letrero del bus antes de subir.",
     ayudaTitulo: "¿Cómo usar esta página? (toca aquí)",
     ayudaPasos: [
       "Escanea el código QR del paradero con la cámara de tu celular.",
-      "Mira la lista visual de buses que pasan por este paradero.",
-      "Escribe a dónde quieres ir en \"¿A dónde quieres ir?\", o toca un botón rápido.",
-      "Toca el botón azul para abrir Google Maps desde tu paradero exacto hasta tu destino."
+      "Mira los buses que pasan por aquí y los <strong>lugares importantes</strong> a donde lleva cada uno.",
+      "Toca el botón azul <strong>\"Ver recorrido en Google Maps\"</strong> del bus que te sirve para ver toda su ruta en el mapa."
     ],
-    ayudaNota: "Todo funciona con texto claro, colores e imágenes. No necesitas escuchar ni preguntar a nadie.",
+    ayudaNota: "Todo funciona con colores, botones e imágenes. No necesitas escribir nada ni preguntar a otras personas.",
     hParadero: "Paradero actual",
     lblSelector: "Cambiar paradero (para pruebas y encuestas)",
     lblQrToggle: "Ver código QR de este paradero (para imprimir o escanear)",
-    verEnMaps: "📍 Ver ubicación exacta de este paradero en Google Maps",
     hBuses: "Buses que pasan por este paradero",
-    lugaresLabel: "Lugares a donde lleva:",
-    hBuscar: "¿A dónde quieres ir?",
-    lblDestino: "Escribe una avenida, distrito o lugar (o toca un botón)",
-    placeholder: "Ej.: Universidad, Trabajo, Miraflores, San Miguel",
-    btnBuscar: "Buscar ruta y abrir en Google Maps",
-    footer: "Tesis UNFV: Sistema de consulta de rutas de buses con código QR para el acceso a información del transporte público en Lima Metropolitana.",
-    sinDestino: "Escribe o toca un destino primero.",
-    sinResultados: (q) => `No tenemos registrado un bus directo desde este paradero hacia "${q}". Igual puedes ver cómo llegar en transporte público en Google Maps:`,
-    conResultados: (q) => `Buses desde este paradero hacia "${q}"`,
-    btnMapsRuta: "🗺️ Ver ruta real en transporte público en Google Maps",
-    notaMaps: "Se abrirá Google Maps usando las coordenadas exactas de este paradero como punto de partida."
+    hitosLabel: "Lugares importantes por donde pasa:",
+    btnMapsBus: "🗺️ Ver recorrido de este bus en Google Maps",
+    footer: "Tesis UNFV: Sistema de consulta de rutas de buses con código QR para el acceso a información del transporte público en Lima Metropolitana."
   },
   en: {
     titulo: "Bus Routes – Lima",
-    subtitulo: "Scan the bus stop QR code to see which buses stop here.",
-    pill: "Accessible bus stop information",
+    subtitulo: "Scan the bus stop QR code, check key landmarks, and open the route on Google Maps.",
+    pill: "Direct visual bus stop guide",
     aviso: "<strong>Reference information.</strong> Bus stops and routes come from local commuter surveys in Lima. Confirm the bus sign before boarding.",
     ayudaTitulo: "How to use this page? (tap here)",
     ayudaPasos: [
       "Scan the QR code at the bus stop using your phone camera.",
-      "Check the visual list of buses passing through this stop.",
-      "Type your destination below or tap one of the quick buttons.",
-      "Tap the blue button to open Google Maps from this exact stop to your destination."
+      "Check the buses passing here and the <strong>key landmarks</strong> each route reaches.",
+      "Tap the blue <strong>\"View route on Google Maps\"</strong> button on your bus to see its full transit path."
     ],
-    ayudaNota: "Everything works visually with clear text, colors, and icons. No need to ask anyone.",
+    ayudaNota: "Everything works visually with colors, buttons, and icons. No typing or asking anyone needed.",
     hParadero: "Current bus stop",
     lblSelector: "Change bus stop (for testing & surveys)",
     lblQrToggle: "Show QR code for this stop (to print or scan)",
-    verEnMaps: "📍 View exact bus stop location on Google Maps",
     hBuses: "Buses passing through this stop",
-    lugaresLabel: "Main destinations:",
-    hBuscar: "Where do you want to go?",
-    lblDestino: "Type an avenue, district, or place (or tap a button)",
-    placeholder: "E.g.: University, Work, Miraflores, San Miguel",
-    btnBuscar: "Search route & open Google Maps",
-    footer: "UNFV Thesis: QR-based bus route inquiry system for accessible public transport information in Metropolitan Lima.",
-    sinDestino: "Please enter or tap a destination first.",
-    sinResultados: (q) => `No direct survey route recorded from this stop to "${q}". You can still view public transit directions on Google Maps:`,
-    conResultados: (q) => `Buses from this stop to "${q}"`,
-    btnMapsRuta: "🗺️ View live transit route on Google Maps",
-    notaMaps: "Google Maps will open using this exact bus stop coordinates as your starting point."
+    hitosLabel: "Key landmarks along this route:",
+    btnMapsBus: "🗺️ View this bus route on Google Maps",
+    footer: "UNFV Thesis: QR-based bus route inquiry system for accessible public transport information in Metropolitan Lima."
   }
 };
 
 let lang = "es";
 const $ = id => document.getElementById(id);
-const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-const coincide = (a, b) => norm(a).includes(norm(b)) || norm(b).includes(norm(a));
 
 function paraderoActual() {
   const p = new URLSearchParams(location.search).get("p");
@@ -522,7 +567,7 @@ function paraderoActual() {
 }
 
 function iconoBus(color) {
-  return `<svg width="64" height="46" viewBox="0 0 56 40" aria-hidden="true">
+  return `<svg width="60" height="44" viewBox="0 0 56 40" aria-hidden="true">
     <rect x="2" y="4" width="52" height="28" rx="7" fill="${color}"/>
     <rect x="8" y="9" width="12" height="9" rx="2" fill="#fff" opacity=".95"/>
     <rect x="23" y="9" width="12" height="9" rx="2" fill="#fff" opacity=".95"/>
@@ -547,9 +592,6 @@ function mostrarParadero(id) {
     + (p.referencia ? `<div class="ref">Referencia: ${p.referencia}</div>` : "")
     + (p.aprox ? `<div class="ref">⚠️ Ubicación aproximada: confirma en el paradero.</div>` : "");
 
-  const mapsStopUrl = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
-  $("link-ubicacion-paradero").innerHTML = `<a class="maps-directo" href="${mapsStopUrl}" target="_blank" rel="noopener">${t.verEnMaps}</a>`;
-
   actualizarQR(id);
 
   const cont = $("lista-buses");
@@ -559,68 +601,32 @@ function mostrarParadero(id) {
     div.className = "tarjeta bus";
     div.style.setProperty("--i", i + 1);
 
-    // Si subes fotos reales en la carpeta img/ (ej. img/corredor-rojo.jpg), se muestran; si no existen, muestra el ícono SVG sin error.
     const mediaHtml = r.imagen
       ? `<img class="bus-foto" src="${r.imagen}" alt="${r.nombre}" onerror="this.outerHTML='<div class=icono>'+iconoBus('${r.color}')+'</div>'">`
       : `<div class="icono">${iconoBus(r.color)}</div>`;
 
+    const linkMapsBus = "https://www.google.com/maps/dir/?api=1"
+      + "&origin=" + p.lat + "," + p.lng
+      + "&destination=" + encodeURIComponent(r.destinoMaps)
+      + "&travelmode=transit";
+
     div.innerHTML = `
-      ${mediaHtml}
-      <div class="badge" style="background:${r.color}">${r.corto}</div>
-      <div class="info">
-        <strong>${r.nombre}</strong>
-        <div class="colorTxt">Color: ${r.colorNombre}</div>
-        <div class="muted">${t.lugaresLabel}</div>
-        <ul>${r.destinos.map(d => `<li>${d}</li>`).join("")}</ul>
-      </div>`;
+      <div class="bus-card-header">
+        ${mediaHtml}
+        <div class="badge" style="background:${r.color}">${r.corto}</div>
+        <div class="info">
+          <strong>${r.nombre}</strong>
+          <div class="colorTxt">Color: ${r.colorNombre}</div>
+        </div>
+      </div>
+      <div class="hitos-titulo">${t.hitosLabel}</div>
+      <div class="hitos-tags">
+        ${r.lugaresImportantes.map(lugar => `<span class="hito-tag">📍 ${lugar}</span>`).join("")}
+      </div>
+      <a class="btn-maps-bus" href="${linkMapsBus}" target="_blank" rel="noopener">${t.btnMapsBus}</a>
+    `;
     cont.appendChild(div);
   });
-}
-
-function buscar() {
-  const q = $("destino").value.trim();
-  const res = $("resultado");
-  const t = I18N[lang];
-  if (!q) {
-    res.innerHTML = `<div class="aviso">${t.sinDestino}</div>`;
-    return;
-  }
-  const p = PARADEROS[paraderoActual()];
-  const coinciden = p.rutas.filter(r =>
-    r.destinos.some(d => coincide(d, q)) ||
-    r.sirvePara.some(s => coincide(s, q)) ||
-    coincide(r.nombre, q)
-  );
-
-  const linkMaps = "https://www.google.com/maps/dir/?api=1"
-    + "&origin=" + p.lat + "," + p.lng
-    + "&destination=" + encodeURIComponent(q + ", Lima, Perú")
-    + "&travelmode=transit";
-
-  if (coinciden.length === 0) {
-    res.innerHTML = `
-      <div class="resultado">
-        <div class="aviso">${t.sinResultados(q)}</div>
-        <a class="btn" href="${linkMaps}" target="_blank" rel="noopener">${t.btnMapsRuta}</a>
-        <p class="muted">${t.notaMaps}</p>
-      </div>`;
-    return;
-  }
-
-  res.innerHTML = `
-    <div class="resultado">
-      <h2>${t.conResultados(q)}</h2>
-      ${coinciden.map((r, i) => `
-        <div class="tarjeta bus" style="--i:${i}">
-          <div class="badge" style="background:${r.color}">${r.corto}</div>
-          <div class="info">
-            <strong>${r.nombre}</strong>
-            <div class="colorTxt">Color: ${r.colorNombre}</div>
-          </div>
-        </div>`).join("")}
-      <a class="btn" href="${linkMaps}" target="_blank" rel="noopener">${t.btnMapsRuta}</a>
-      <p class="muted">${t.notaMaps}</p>
-    </div>`;
 }
 
 function cambiarIdioma(nuevoLang) {
@@ -640,14 +646,9 @@ function cambiarIdioma(nuevoLang) {
   $("lbl-selector").textContent = t.lblSelector;
   $("lbl-qr-toggle").textContent = t.lblQrToggle;
   $("h-buses").textContent = t.hBuses;
-  $("h-buscar").textContent = t.hBuscar;
-  $("lbl-destino").textContent = t.lblDestino;
-  $("destino").placeholder = t.placeholder;
-  $("buscar").textContent = t.btnBuscar;
   $("footer-txt").textContent = t.footer;
 
   mostrarParadero(paraderoActual());
-  if ($("destino").value.trim()) buscar();
 }
 
 function init() {
@@ -663,37 +664,9 @@ function init() {
   sel.value = actual;
   sel.addEventListener("change", () => {
     history.replaceState(null, "", "?p=" + sel.value);
-    $("resultado").innerHTML = "";
     mostrarParadero(sel.value);
   });
   mostrarParadero(actual);
-
-  const dl = $("lista-destinos");
-  const lugares = new Set(PROPOSITOS);
-  Object.values(PARADEROS).forEach(p => p.rutas.forEach(r => r.destinos.forEach(d => lugares.add(d))));
-  lugares.forEach(d => {
-    const o = document.createElement("option");
-    o.value = d;
-    dl.appendChild(o);
-  });
-
-  const chips = $("chips");
-  PROPOSITOS.forEach(t => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "chip";
-    b.textContent = t;
-    b.addEventListener("click", () => {
-      $("destino").value = t;
-      buscar();
-    });
-    chips.appendChild(b);
-  });
-
-  $("buscar").addEventListener("click", buscar);
-  $("destino").addEventListener("keydown", e => {
-    if (e.key === "Enter") buscar();
-  });
 }
 
 init();
