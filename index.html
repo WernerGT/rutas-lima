@@ -11,6 +11,7 @@
     --accent:#1d4ed8; --accent-2:#0ea5e9; --accent-fg:#ffffff;
     --warn:#92400e; --warn-bg:#fef3c7; --shadow:0 6px 20px rgba(15,23,42,.08);
     --hero-a:#1e3a8a; --hero-b:#0ea5e9;
+    --ok-bg:#dcfce7; --ok-fg:#166534; --ok-border:#86efac;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
@@ -18,6 +19,7 @@
       --accent:#60a5fa; --accent-2:#38bdf8; --accent-fg:#0b1220;
       --warn:#fde68a; --warn-bg:#3b2506; --shadow:0 6px 20px rgba(0,0,0,.35);
       --hero-a:#1e3a8a; --hero-b:#075985;
+      --ok-bg:#052e16; --ok-fg:#86efac; --ok-border:#166534;
     }
   }
   :root[data-theme="dark"]{
@@ -25,6 +27,7 @@
     --accent:#60a5fa; --accent-2:#38bdf8; --accent-fg:#0b1220;
     --warn:#fde68a; --warn-bg:#3b2506; --shadow:0 6px 20px rgba(0,0,0,.35);
     --hero-a:#1e3a8a; --hero-b:#075985;
+    --ok-bg:#052e16; --ok-fg:#86efac; --ok-border:#166534;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -66,13 +69,21 @@
   .bus .icono{flex:0 0 auto;animation:rodar 3.2s ease-in-out infinite}
   .bus-foto{width:76px;height:56px;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex:0 0 auto}
   .badge{
-    min-width:68px;text-align:center;font-weight:900;font-size:1.05rem;color:#fff;
+    min-width:72px;text-align:center;font-weight:900;font-size:1.05rem;color:#fff;
     border-radius:10px;padding:8px 10px;box-shadow:0 3px 10px rgba(0,0,0,.18);
     letter-spacing:.02em;
   }
   .info{flex:1}
   .info strong{font-size:1.08rem;display:block}
   .colorTxt{font-size:.92rem;color:var(--muted)}
+  .viaje-tag{
+    display:inline-flex;align-items:center;gap:4px;margin-top:5px;
+    padding:3px 9px;border-radius:999px;font-size:.8rem;font-weight:700;
+    background:var(--ok-bg);color:var(--ok-fg);border:1px solid var(--ok-border);
+  }
+  .viaje-tag.conexion{
+    background:var(--warn-bg);color:var(--warn);border-color:transparent;
+  }
 
   .hitos-titulo{font-size:.95rem;font-weight:700;color:var(--fg);margin:12px 0 8px}
   .hitos-tags{display:flex;flex-wrap:wrap;gap:8px}
@@ -148,14 +159,14 @@
 
 <main>
   <div class="aviso" role="note" id="aviso-txt">
-    <strong>Información referencial.</strong> Los paraderos y buses provienen de encuestas a pasajeros en Lima. Confirma el letrero del bus antes de subir.
+    <strong>Información referencial.</strong> Los paraderos y buses están verificados con códigos ATU y Google Maps. Confirma el letrero del bus antes de subir.
   </div>
 
   <details class="ayuda">
     <summary id="ayuda-titulo">¿Cómo usar esta página? (toca aquí)</summary>
     <ol id="ayuda-lista">
       <li>Escanea el código QR del paradero con la cámara de tu celular (puedes verificar dónde estás en el botón de ubicación del paradero).</li>
-      <li>Mira los buses que pasan por aquí y revisa sus <strong>Lugares a donde lleva</strong>.</li>
+      <li>Mira los buses directos que pasan por aquí y revisa sus <strong>Lugares a donde lleva</strong>.</li>
       <li>Toca cualquier botón de lugar (ej. <strong>Plaza San Miguel</strong>, <strong>PUCP</strong>, <strong>UNI</strong>, <strong>Jockey Plaza</strong>) para ver cómo llegar en Google Maps.</li>
     </ol>
     <p class="muted" id="ayuda-nota">Todo funciona con colores, botones e imágenes. No necesitas escribir nada ni preguntar a otras personas.</p>
@@ -190,13 +201,6 @@
 </main>
 
 <script>
-/* ===================== DATOS DE PARADEROS Y RUTAS (TODOS LOS PARADEROS VÁLIDOS DE LA ENCUESTA) =====================
-   - Se incluyen todas las encuestas con paraderos válidos (incluyendo los que marcaron "No" en >=18 años:
-     Comas - Santa Rosa 13 y Puente Piedra - Escuela de Policía).
-   - Se excluyen únicamente las 4 filas sin paradero identificable o de broma (filas 15, 23, 24 y 29).
-   - Cada paradero usa búsqueda exacta por nombre de paradero/intersección en Google Maps para evitar desvíos de coordenadas.
-   - Se elimina el botón redundante "Ver recorrido completo" y se deja un único botón por cada destino en "Lugares a donde lleva:".
-==================================================================================================================== */
 const ROJO="#dc2626", VERDE="#047857", AZUL="#1d4ed8", AMARILLO="#d97706", MORADO="#7c3aed", CELESTE="#0284c7", GRIS="#475569";
 
 const PARADEROS = {
@@ -207,10 +211,10 @@ const PARADEROS = {
     rutas: [
       { corto: "201", nombre: "Corredor Rojo 201", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
         lugares: [
-          { label: "Óvalo Huarochirí (La Molina)", query: "Ovalo Huarochiri, La Molina, Lima" },
-          { label: "Universidad de Lima", query: "Universidad de Lima, Santiago de Surco, Lima" },
           { label: "Jockey Plaza", query: "Jockey Plaza, Santiago de Surco, Lima" },
-          { label: "Av. Javier Prado", query: "Av. Javier Prado Oeste, San Isidro, Lima" },
+          { label: "Universidad de Lima", query: "Universidad de Lima, Santiago de Surco, Lima" },
+          { label: "Óvalo Huarochirí (La Molina)", query: "Ovalo Huarochiri, La Molina, Lima" },
+          { label: "Av. Javier Prado Oeste", query: "Av. Javier Prado Oeste, San Isidro, Lima" },
           { label: "Av. La Marina", query: "Av. La Marina, San Miguel, Lima" },
           { label: "Plaza San Miguel", query: "Plaza San Miguel, San Miguel, Lima" }
         ]
@@ -218,24 +222,23 @@ const PARADEROS = {
       { corto: "204", nombre: "Corredor Rojo 204", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
         lugares: [
           { label: "Musa (La Molina)", query: "Musa, La Molina, Lima" },
-          { label: "Av. Javier Prado", query: "Av. Javier Prado Este, San Isidro, Lima" },
-          { label: "San Isidro", query: "San Isidro, Lima" },
+          { label: "Av. Javier Prado (San Isidro)", query: "Av. Javier Prado Este, San Isidro, Lima" },
           { label: "Av. La Marina", query: "Av. La Marina, Pueblo Libre, Lima" },
           { label: "Plaza San Miguel", query: "Plaza San Miguel, San Miguel, Lima" }
         ]
       },
       { corto: "206", nombre: "Corredor Rojo 206", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
         lugares: [
-          { label: "Av. Los Fresnos (La Molina)", query: "Av. Los Fresnos, La Molina, Lima" },
-          { label: "Universidad de Lima", query: "Universidad de Lima, Santiago de Surco, Lima" },
           { label: "Jockey Plaza", query: "Jockey Plaza, Santiago de Surco, Lima" },
-          { label: "Av. Petit Thouars", query: "Av. Petit Thouars, San Isidro, Lima" }
+          { label: "Universidad de Lima", query: "Universidad de Lima, Santiago de Surco, Lima" },
+          { label: "Av. Los Fresnos (La Molina)", query: "Av. Los Fresnos, La Molina, Lima" },
+          { label: "San Isidro (Javier Prado)", query: "Av. Javier Prado Este con Av. Petit Thouars, San Isidro, Lima" }
         ]
       },
       { corto: "209", nombre: "Corredor Rojo 209", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
         lugares: [
-          { label: "Tagore (Ate)", query: "Av. Tagore, Ate, Lima" },
           { label: "Universidad de Lima", query: "Universidad de Lima, Santiago de Surco, Lima" },
+          { label: "Tagore (Ate)", query: "Av. Tagore, Ate, Lima" },
           { label: "Av. Javier Prado", query: "Av. Javier Prado, San Isidro, Lima" },
           { label: "UNMSM (San Marcos)", query: "Universidad Nacional Mayor de San Marcos, Lima" }
         ]
@@ -251,68 +254,73 @@ const PARADEROS = {
         lugares: [
           { label: "Universidad de Lima", query: "Universidad de Lima, Santiago de Surco, Lima" },
           { label: "Jockey Plaza (Surco)", query: "Jockey Plaza, Santiago de Surco, Lima" },
-          { label: "Av. Javier Prado", query: "Av. Javier Prado Este, San Borja, Lima" },
-          { label: "Av. Petit Thouars (San Isidro)", query: "Av. Petit Thouars, San Isidro, Lima" }
+          { label: "Estación La Cultura (San Borja)", query: "Estacion La Cultura, San Borja, Lima" },
+          { label: "Av. Javier Prado (San Isidro)", query: "Av. Javier Prado Este con Av. Petit Thouars, San Isidro, Lima" }
         ]
       }
     ]
   },
   "p003": {
     nombre: "Paradero Alipio Ponce (San Juan de Miraflores)",
-    referencia: "Av. Alipio Ponce, SJM",
+    referencia: "Av. Alipio Ponce / Panamericana Sur, SJM",
     mapsParaderoQuery: "Av. Alipio Ponce, San Juan de Miraflores, Lima",
     rutas: [
-      { corto: "73A", nombre: "Ruta 73A (ETUPSA)", color: AZUL, colorNombre: "azul y blanco", imagen: "img/73a.jpg",
+      { corto: "1054", nombre: "Ruta 1054 (Directo Panamericana / Vía Expresa)", color: AZUL, colorNombre: "azul / blanco",
+        lugares: [
+          { label: "Panamericana Sur (Surco)", query: "Carr. Panamericana Sur, Santiago de Surco 15039" },
+          { label: "Estación Angamos / Vía Expresa", query: "Estacion Angamos Metropolitano, Surquillo, Lima" },
+          { label: "Cercado de Lima (Jr. Ayacucho)", query: "Jr. Ayacucho 885, Cercado de Lima 15001" }
+        ]
+      },
+      { corto: "1244", nombre: "Ruta 1244 (Miraflores / San Isidro)", color: VERDE, colorNombre: "verde / blanco",
         lugares: [
           { label: "Óvalo Higuereta", query: "Ovalo Higuereta, Santiago de Surco, Lima" },
           { label: "Av. Benavides (Miraflores)", query: "Av. Alfredo Benavides, Miraflores, Lima" },
           { label: "Parque Kennedy (Miraflores)", query: "Parque Kennedy, Miraflores, Lima" },
           { label: "San Isidro", query: "San Isidro, Lima" },
-          { label: "Hospital Rebagliati", query: "Hospital Edgardo Rebagliati Martins, Jesus Maria, Lima" },
-          { label: "Centro de Lima", query: "Cercado de Lima, Lima" }
+          { label: "Hospital Rebagliati", query: "Hospital Edgardo Rebagliati Martins, Jesus Maria, Lima" }
         ]
       }
     ]
   },
   "p004": {
     nombre: "Puente Alipio (San Juan de Miraflores)",
-    referencia: "Puente sobre la Panamericana Sur",
-    mapsParaderoQuery: "Puente Alipio, Panamericana Sur, San Juan de Miraflores, Lima",
+    referencia: "Puente sobre la Panamericana Sur (hacia el Sur / VMT)",
+    mapsParaderoQuery: "Puente Alipio Ponce, PE-1S, San Juan de Miraflores, Lima",
     rutas: [
-      { corto: "8511", nombre: "Bus 8511", color: VERDE, colorNombre: "verde / blanco", imagen: "img/8511.jpg",
+      { corto: "8511", nombre: "Bus 8511 (Panamericana Sur)", color: VERDE, colorNombre: "verde / blanco", imagen: "img/8511.jpg",
         lugares: [
-          { label: "Panamericana Sur", query: "Panamericana Sur, Villa El Salvador, Lima" },
-          { label: "Villa El Salvador", query: "Villa El Salvador, Lima" },
+          { label: "Villa El Salvador (Panamericana)", query: "Panamericana Sur, Villa El Salvador, Lima" },
           { label: "Universidad Científica del Sur (UCSUR)", query: "Universidad Cientifica del Sur, Villa El Salvador, Lima" }
         ]
       },
-      { corto: "1280", nombre: "Bus 1280 / 1125", color: GRIS, colorNombre: "transporte urbano", imagen: "img/1280.jpg",
+      { corto: "7802", nombre: "Rutas 7802 / 1483 / 1485 (Directo VMT)", color: GRIS, colorNombre: "transporte urbano", imagen: "img/1280.jpg",
         lugares: [
           { label: "Mercado Ciudad de Dios (SJM)", query: "Mercado Ciudad de Dios, San Juan de Miraflores, Lima" },
-          { label: "Av. Pachacútec", query: "Av. Pachacutec, Villa Maria del Triunfo, Lima" },
-          { label: "Curva de Tablada (VMT)", query: "Tablada de Lurin, Villa Maria del Triunfo, Lima" }
+          { label: "Av. Pachacútec (VMT)", query: "Av. Pachacutec, Villa Maria del Triunfo, Lima" },
+          { label: "Curva de Tablada de Lurín", query: "Tablada de Lurin, Villa Maria del Triunfo, Lima" }
         ]
       }
     ]
   },
   "p005": {
     nombre: "Mercado Ciudad de Dios / Av. Los Héroes (SJM)",
-    referencia: "Cruce con CT Vargas Machuca, San Juan de Miraflores",
+    referencia: "Cruce Av. Los Héroes con Vargas Machuca, SJM",
     mapsParaderoQuery: "Mercado Ciudad de Dios, Av. Los Heroes, San Juan de Miraflores, Lima",
     rutas: [
-      { corto: "1280", nombre: "Bus 1280 o 1125", color: GRIS, colorNombre: "transporte urbano",
+      { corto: "7802", nombre: "Rutas 7802 / 7801 / 1485 (Directo)", color: GRIS, colorNombre: "transporte urbano",
         lugares: [
           { label: "Av. Los Héroes", query: "Av. Los Heroes, San Juan de Miraflores, Lima" },
           { label: "Hospital María Auxiliadora", query: "Hospital Maria Auxiliadora, San Juan de Miraflores, Lima" },
-          { label: "Av. Pachacútec", query: "Av. Pachacutec, Villa Maria del Triunfo, Lima" },
-          { label: "Curva de Tablada (VMT)", query: "Tablada de Lurin, Villa Maria del Triunfo, Lima" }
+          { label: "Av. Pachacútec (VMT)", query: "Av. Pachacutec, Villa Maria del Triunfo, Lima" },
+          { label: "Curva de Tablada de Lurín", query: "Tablada de Lurin, Villa Maria del Triunfo, Lima" }
         ]
       }
     ]
   },
   "p006": {
     nombre: "Paradero 3 Marías – Huertos de Manchay (Pachacámac)",
-    referencia: "Huertos de Manchay, sector B",
+    referencia: "Huertos de Manchay, Sector B",
     mapsParaderoQuery: "Paradero 3 Marias, Huertos de Manchay, Pachacamac, Lima",
     rutas: [
       { corto: "204", nombre: "Corredor Rojo 204", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
@@ -324,21 +332,13 @@ const PARADEROS = {
           { label: "Plaza San Miguel", query: "Plaza San Miguel, San Miguel, Lima" }
         ]
       },
-      { corto: "S-P", nombre: "Salamanca – Parral", color: AZUL, colorNombre: "azul / blanco",
+      { corto: "1304", nombre: "Rutas 1304 / 1317 (Directo Canadá / PUCP)", color: AZUL, colorNombre: "azul / verde",
         lugares: [
           { label: "Salamanca (Ate)", query: "Salamanca, Ate, Lima" },
-          { label: "Av. Canadá", query: "Av. Canada, La Victoria, Lima" },
-          { label: "Pueblo Libre", query: "Pueblo Libre, Lima" },
-          { label: "Breña", query: "Brena, Lima" }
-        ]
-      },
-      { corto: "IO57B", nombre: "Bus CTI (IO57B)", color: VERDE, colorNombre: "verde / blanco",
-        lugares: [
           { label: "Óvalo Santa Anita", query: "Ovalo Santa Anita, Santa Anita, Lima" },
           { label: "Av. Canadá", query: "Av. Canada, San Luis, Lima" },
-          { label: "Av. Universitaria", query: "Av. Universitaria, San Miguel, Lima" },
-          { label: "PUCP (Univ. Católica)", query: "Pontificia Universidad Catolica del Peru, San Miguel, Lima" },
-          { label: "Parque de las Leyendas (Zoológico)", query: "Parque de las Leyendas, San Miguel, Lima" }
+          { label: "Pueblo Libre / Breña", query: "Pueblo Libre, Lima" },
+          { label: "PUCP (Univ. Católica)", query: "Pontificia Universidad Catolica del Peru, San Miguel, Lima" }
         ]
       }
     ]
@@ -348,9 +348,9 @@ const PARADEROS = {
     referencia: "Av. Isabel Chimpu Ocllo, Carabayllo",
     mapsParaderoQuery: "Av. Isabel Chimpu Ocllo, Carabayllo, Lima",
     rutas: [
-      { corto: "1021", nombre: "Ruta “F” (1021)", color: AZUL, colorNombre: "azul / amarillo",
+      { corto: "1021", nombre: "Ruta 1021 / 1336 (Directo Av. Universitaria)", color: AZUL, colorNombre: "azul / amarillo",
         lugares: [
-          { label: "Av. Universitaria", query: "Av. Universitaria, Los Olivos, Lima" },
+          { label: "Av. Universitaria (Los Olivos)", query: "Av. Universitaria, Los Olivos, Lima" },
           { label: "UNMSM (San Marcos)", query: "Universidad Nacional Mayor de San Marcos, Lima" },
           { label: "PUCP (Univ. Católica)", query: "Pontificia Universidad Catolica del Peru, San Miguel, Lima" },
           { label: "Plaza San Miguel", query: "Plaza San Miguel, San Miguel, Lima" }
@@ -363,11 +363,11 @@ const PARADEROS = {
     referencia: "Panamericana Norte – Escuela PNP, Puente Piedra",
     mapsParaderoQuery: "Escuela de Policia PNP, Panamericana Norte, Puente Piedra, Lima",
     rutas: [
-      { corto: "1240", nombre: "Ancón – Ruta 1240", color: VERDE, colorNombre: "verde / blanco",
+      { corto: "1240", nombre: "Rutas 1240 / 1017 / 1239 (Panamericana Norte)", color: VERDE, colorNombre: "verde / blanco",
         lugares: [
           { label: "Óvalo Puente Piedra", query: "Ovalo Puente Piedra, Puente Piedra, Lima" },
-          { label: "Panamericana Norte", query: "Panamericana Norte, Los Olivos, Lima" },
-          { label: "MegaPlaza", query: "MegaPlaza Independencia, Lima" },
+          { label: "Panamericana Norte (Puente Piedra)", query: "Av. Panamericana Nte., Puente Piedra 15121" },
+          { label: "MegaPlaza (Independencia)", query: "MegaPlaza Independencia, Lima" },
           { label: "Plaza Norte", query: "Plaza Norte, Independencia, Lima" }
         ]
       }
@@ -378,9 +378,9 @@ const PARADEROS = {
     referencia: "Av. Túpac Amaru, Comas",
     mapsParaderoQuery: "Av. Tupac Amaru, Comas, Lima",
     rutas: [
-      { corto: "13", nombre: "Bus Santa Rosa 13", color: VERDE, colorNombre: "verde",
+      { corto: "1180", nombre: "Rutas 1180 / 1462 (Directo Túpac Amaru)", color: VERDE, colorNombre: "verde",
         lugares: [
-          { label: "Av. Túpac Amaru", query: "Av. Tupac Amaru, Independencia, Lima" },
+          { label: "Av. Túpac Amaru (Independencia)", query: "Av. Tupac Amaru, Independencia, Lima" },
           { label: "UNI (Univ. Nacional de Ingeniería)", query: "Universidad Nacional de Ingenieria, Rimac, Lima" },
           { label: "Plaza Ramón Castilla", query: "Plaza Ramon Castilla, Cercado de Lima, Lima" },
           { label: "Av. Abancay (Centro de Lima)", query: "Av. Abancay, Cercado de Lima, Lima" }
@@ -393,7 +393,7 @@ const PARADEROS = {
     referencia: "Cruce Av. Habich con Panamericana Norte",
     mapsParaderoQuery: "Av. Eduardo de Habich con Panamericana Norte, San Martin de Porres, Lima",
     rutas: [
-      { corto: "PN", nombre: "Buses Panamericana Norte", color: AMARILLO, colorNombre: "amarillo / naranja",
+      { corto: "1017", nombre: "Rutas 1017 / 1005 / 1016 (Panamericana Norte)", color: AMARILLO, colorNombre: "amarillo / naranja",
         lugares: [
           { label: "Plaza Norte", query: "Plaza Norte, Independencia, Lima" },
           { label: "MegaPlaza (Independencia)", query: "MegaPlaza Independencia, Lima" },
@@ -407,7 +407,7 @@ const PARADEROS = {
     referencia: "Paradero Quilca con Av. Pacasmayo",
     mapsParaderoQuery: "Av. Pacasmayo con Av. Quilca, San Martin de Porres, Lima",
     rutas: [
-      { corto: "1449", nombre: "Ruta 1449", color: VERDE, colorNombre: "verde",
+      { corto: "1134", nombre: "Rutas 1134 / 1296 / 1203 (Directo Los Olivos)", color: VERDE, colorNombre: "verde",
         lugares: [
           { label: "Av. Pacasmayo", query: "Av. Pacasmayo, San Martin de Porres, Lima" },
           { label: "Av. Carlos Izaguirre", query: "Av. Carlos Izaguirre, Los Olivos, Lima" },
@@ -422,7 +422,7 @@ const PARADEROS = {
     referencia: "Cruce Av. Huandoy con Av. Naranjal",
     mapsParaderoQuery: "Ovalo Huandoy, Los Olivos, Lima",
     rutas: [
-      { corto: "1024", nombre: "Ruta 1024 / Evifasa", color: CELESTE, colorNombre: "celeste / azul",
+      { corto: "1024", nombre: "Rutas 1024 / 1340 (Evifasa)", color: CELESTE, colorNombre: "celeste / azul",
         lugares: [
           { label: "Av. Naranjal", query: "Av. Naranjal, Los Olivos, Lima" },
           { label: "Av. Túpac Amaru", query: "Av. Tupac Amaru, Independencia, Lima" },
@@ -430,11 +430,11 @@ const PARADEROS = {
           { label: "Rímac", query: "Rimac, Lima" }
         ]
       },
-      { corto: "1037", nombre: "Translicsa / La 42", color: VERDE, colorNombre: "verde / azul",
+      { corto: "1469", nombre: "Rutas 1469 / 1013 (Directo Centro de Lima)", color: VERDE, colorNombre: "verde / azul",
         lugares: [
           { label: "Av. Universitaria", query: "Av. Universitaria, Los Olivos, Lima" },
-          { label: "Av. Túpac Amaru", query: "Av. Tupac Amaru, Rimac, Lima" },
-          { label: "Centro de Lima", query: "Cercado de Lima, Lima" }
+          { label: "Av. Túpac Amaru (Rímac)", query: "Av. Tupac Amaru, Rimac, Lima" },
+          { label: "Cercado de Lima (Jr. Ayacucho)", query: "Jr. Ayacucho 885, Cercado de Lima 15001" }
         ]
       }
     ]
@@ -444,7 +444,7 @@ const PARADEROS = {
     referencia: "Cruce Av. José Granda con Av. Universitaria",
     mapsParaderoQuery: "Ovalo Jose Granda, San Martin de Porres, Lima",
     rutas: [
-      { corto: "1008", nombre: "Ruta 1008 (Carabayllo – Magdalena)", color: GRIS, colorNombre: "transporte urbano",
+      { corto: "1008", nombre: "Rutas 1008 / 1021 / 1336 (Directo Universitaria)", color: GRIS, colorNombre: "transporte urbano",
         lugares: [
           { label: "Av. Universitaria", query: "Av. Universitaria, San Martin de Porres, Lima" },
           { label: "UNMSM (San Marcos)", query: "Universidad Nacional Mayor de San Marcos, Lima" },
@@ -460,18 +460,16 @@ const PARADEROS = {
     referencia: "Carretera a Cieneguilla – Curva Mancha",
     mapsParaderoQuery: "Curva Mancha, Carretera a Cieneguilla, Cieneguilla, Lima",
     rutas: [
-      { corto: "Mol.", nombre: "Empresa Molinero", color: AMARILLO, colorNombre: "amarillo y verde",
-        lugares: [
-          { label: "UNALM (Univ. Agraria La Molina)", query: "Universidad Nacional Agraria La Molina, Lima" },
-          { label: "Av. Javier Prado", query: "Av. Javier Prado Este, La Molina, Lima" },
-          { label: "Estación Canadá", query: "Estacion Canada Metropolitano, La Victoria, Lima" },
-          { label: "Gamarra (La Victoria)", query: "Gamarra, La Victoria, Lima" }
-        ]
-      },
-      { corto: "A-V", nombre: "Buses Amarillos y Verdes", color: VERDE, colorNombre: "amarillo y verde",
+      { corto: "4413", nombre: "Ruta 4413 – Empresa Molinero (Troncal Cieneguilla)", color: AMARILLO, colorNombre: "amarillo y verde",
         lugares: [
           { label: "La Molina", query: "La Molina, Lima" },
-          { label: "Av. Nicolás Ayllón", query: "Av. Nicolas Ayllon, Ate, Lima" },
+          { label: "UNALM (Univ. Agraria La Molina)", query: "Universidad Nacional Agraria La Molina, Lima" },
+          { label: "Av. Javier Prado Este", query: "Av. Javier Prado Este, La Molina, Lima" }
+        ]
+      },
+      { corto: "204+", nombre: "Conexión en La Molina: Bus 4413 + Corredor 204 / 1304", color: ROJO, colorNombre: "amarillo + rojo", conexion: true,
+        lugares: [
+          { label: "Estación Canadá (La Victoria)", query: "Estacion Canada Metropolitano, La Victoria, Lima" },
           { label: "Emporio Comercial Gamarra", query: "Gamarra, La Victoria, Lima" }
         ]
       }
@@ -486,13 +484,12 @@ const PARADEROS = {
         lugares: [
           { label: "IESTP María Rosario Aráoz Pinto", query: "IESTP Maria Rosario Araoz Pinto, San Miguel, Lima" },
           { label: "Plaza San Miguel", query: "Plaza San Miguel, San Miguel, Lima" },
-          { label: "Av. La Marina", query: "Av. La Marina, San Miguel, Lima" },
-          { label: "Av. Javier Prado", query: "Av. Javier Prado, San Isidro, Lima" },
+          { label: "Av. Javier Prado (San Isidro)", query: "Av. Javier Prado, San Isidro, Lima" },
           { label: "Jockey Plaza", query: "Jockey Plaza, Santiago de Surco, Lima" },
           { label: "La Molina", query: "La Molina, Lima" }
         ]
       },
-      { corto: "209", nombre: "Corredor Rojo 209", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
+      { corto: "209", nombre: "Corredor Rojo 209 / Ruta 1313", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
         lugares: [
           { label: "Av. La Marina", query: "Av. La Marina, San Miguel, Lima" },
           { label: "Av. Universitaria", query: "Av. Universitaria, San Miguel, Lima" },
@@ -502,48 +499,18 @@ const PARADEROS = {
       }
     ]
   },
-  "p016": {
-    nombre: "Av. Alejandro Bertello (Callao)",
-    referencia: "Av. Alejandro Bertello Bollati, Callao",
-    mapsParaderoQuery: "Av. Alejandro Bertello, Callao",
-    rutas: [
-      { corto: "89", nombre: "Ruta 89 (La 89)", color: GRIS, colorNombre: "transporte urbano",
-        lugares: [
-          { label: "Av. Tomás Valle", query: "Av. Tomas Valle, Callao" },
-          { label: "Aeropuerto Jorge Chávez", query: "Aeropuerto Internacional Jorge Chavez, Callao" },
-          { label: "Av. Colonial", query: "Av. Oscar R. Benavides, Callao" },
-          { label: "Centro de Lima", query: "Cercado de Lima, Lima" }
-        ]
-      }
-    ]
-  },
   "p017": {
     nombre: "Paradero 8 – Av. Néstor Gambetta (Ventanilla)",
     referencia: "Av. Néstor Gambetta, Paradero 8, Ventanilla",
     mapsParaderoQuery: "Av. Nestor Gambetta Paradero 8, Ventanilla, Callao",
     rutas: [
-      { corto: "La B", nombre: "Empresa Roma “La B”", color: VERDE, colorNombre: "verde / blanco",
+      { corto: "1291", nombre: "Rutas 1291 / 1292 / 1316 (Directo Faucett – La Marina)", color: VERDE, colorNombre: "verde / blanco",
         lugares: [
           { label: "Av. Néstor Gambetta", query: "Av. Nestor Gambetta, Callao" },
           { label: "Óvalo Cantolao", query: "Ovalo Cantolao, Callao" },
           { label: "Av. Elmer Faucett", query: "Av. Elmer Faucett, Callao" },
           { label: "Av. La Marina", query: "Av. La Marina, San Miguel, Lima" },
           { label: "Plaza San Miguel", query: "Plaza San Miguel, San Miguel, Lima" }
-        ]
-      }
-    ]
-  },
-  "p018": {
-    nombre: "Av. Salaverry con Av. Del Ejército (Magdalena)",
-    referencia: "Cruce de Av. Salaverry con Av. Del Ejército",
-    mapsParaderoQuery: "Av. General Salaverry con Av. Del Ejercito, Magdalena del Mar, Lima",
-    rutas: [
-      { corto: "Amé.", nombre: "Empresa América", color: MORADO, colorNombre: "morado / blanco",
-        lugares: [
-          { label: "Av. Del Ejército", query: "Av. Del Ejercito, Magdalena del Mar, Lima" },
-          { label: "Malecón de Miraflores", query: "Malecon Cisneros, Miraflores, Lima" },
-          { label: "Óvalo Gutiérrez", query: "Ovalo Gutierrez, Miraflores, Lima" },
-          { label: "Santiago de Surco", query: "Santiago de Surco, Lima" }
         ]
       }
     ]
@@ -563,25 +530,10 @@ const PARADEROS = {
       },
       { corto: "204", nombre: "Corredor Rojo 204", color: ROJO, colorNombre: "rojo", imagen: "img/corredor-rojo.jpg",
         lugares: [
-          { label: "Av. Javier Prado", query: "Av. Javier Prado Oeste, San Isidro, Lima" },
+          { label: "Av. Javier Prado Oeste", query: "Av. Javier Prado Oeste, San Isidro, Lima" },
           { label: "Av. Brasil", query: "Av. Brasil, Pueblo Libre, Lima" },
           { label: "Av. La Marina", query: "Av. La Marina, San Miguel, Lima" },
           { label: "Plaza San Miguel", query: "Plaza San Miguel, San Miguel, Lima" }
-        ]
-      }
-    ]
-  },
-  "p020": {
-    nombre: "Av. Aurelio Souza 475 (Barranco)",
-    referencia: "Av. Aurelio Souza, cuadra 4, Barranco",
-    mapsParaderoQuery: "Av. Aurelio Souza 475, Barranco, Lima",
-    rutas: [
-      { corto: "1113", nombre: "Ruta 1113", color: GRIS, colorNombre: "transporte urbano",
-        lugares: [
-          { label: "Plaza Butters (Barranco)", query: "Plaza Butters, Barranco, Lima" },
-          { label: "Av. República de Panamá", query: "Av. Republica de Panama, Barranco, Lima" },
-          { label: "Miraflores", query: "Miraflores, Lima" },
-          { label: "Universidades de Surco / Chorrillos", query: "Av. Santiago de Surco, Santiago de Surco, Lima" }
         ]
       }
     ]
@@ -591,7 +543,7 @@ const PARADEROS = {
     referencia: "Av. Huaylas, Chorrillos",
     mapsParaderoQuery: "Av. Huaylas, Chorrillos, Lima",
     rutas: [
-      { corto: "73A", nombre: "Ruta 73A (ETUPSA)", color: AZUL, colorNombre: "azul y blanco", imagen: "img/73a.jpg",
+      { corto: "1098", nombre: "Ruta 1098 – Ruta 73A (ETUPSA)", color: AZUL, colorNombre: "azul y blanco", imagen: "img/73a.jpg",
         lugares: [
           { label: "Barranco", query: "Barranco, Lima" },
           { label: "Miraflores", query: "Miraflores, Lima" },
@@ -601,7 +553,7 @@ const PARADEROS = {
           { label: "Pueblo Libre", query: "Pueblo Libre, Lima" }
         ]
       },
-      { corto: "Chama", nombre: "Empresa Chama", color: ROJO, colorNombre: "rojo / verde",
+      { corto: "1090", nombre: "Ruta 1090 – Empresa Chama", color: ROJO, colorNombre: "rojo / verde",
         lugares: [
           { label: "Óvalo Higuereta", query: "Ovalo Higuereta, Santiago de Surco, Lima" },
           { label: "Av. Primavera (UPC / ESAN)", query: "Av. Primavera, Santiago de Surco, Lima" },
@@ -611,31 +563,15 @@ const PARADEROS = {
       }
     ]
   },
-  "p022": {
-    nombre: "Av. Primavera / Jockey Plaza (Santiago de Surco)",
-    referencia: "Av. Primavera cruce con Av. Manuel Olguín",
-    mapsParaderoQuery: "Av. Primavera con Av. Manuel Olguin, Santiago de Surco, Lima",
-    rutas: [
-      { corto: "ATU", nombre: "Rutas Autorizadas Av. Primavera", color: ROJO, colorNombre: "rojo / azul",
-        lugares: [
-          { label: "Jockey Plaza", query: "Jockey Plaza, Santiago de Surco, Lima" },
-          { label: "Universidad de Lima", query: "Universidad de Lima, Santiago de Surco, Lima" },
-          { label: "Av. Primavera", query: "Av. Primavera, Santiago de Surco, Lima" },
-          { label: "Av. Arequipa", query: "Av. Arequipa, Miraflores, Lima" },
-          { label: "Miraflores", query: "Miraflores, Lima" }
-        ]
-      }
-    ]
-  },
   "p023": {
     nombre: "Av. Ayacucho con Av. Tomás Marsano (Surco)",
     referencia: "Cruce Av. Ayacucho con Av. Marsano, Surco",
     mapsParaderoQuery: "Av. Ayacucho con Av. Tomas Marsano, Santiago de Surco, Lima",
     rutas: [
-      { corto: "Centro", nombre: "Rutas hacia Av. Abancay / Barrios Altos", color: AMARILLO, colorNombre: "amarillo / naranja",
+      { corto: "1114", nombre: "Línea 1 Metro / Rutas 1114 y 1244 (Centro)", color: AMARILLO, colorNombre: "verde metro / amarillo",
         lugares: [
           { label: "Óvalo Higuereta", query: "Ovalo Higuereta, Santiago de Surco, Lima" },
-          { label: "Av. Aviación", query: "Av. Aviacion, San Borja, Lima" },
+          { label: "Av. Aviación (San Borja)", query: "Av. Aviacion, San Borja, Lima" },
           { label: "Av. Abancay (Centro de Lima)", query: "Av. Abancay, Cercado de Lima, Lima" },
           { label: "Barrios Altos", query: "Barrios Altos, Cercado de Lima, Lima" }
         ]
@@ -653,11 +589,11 @@ const PARADEROS = {
           { label: "Estación Central (Cercado de Lima)", query: "Estacion Central Metropolitano, Cercado de Lima, Lima" }
         ]
       },
-      { corto: "8108", nombre: "Ruta C (8108)", color: GRIS, colorNombre: "transporte urbano",
+      { corto: "1396", nombre: "Rutas 1396 / 1244 (Directo Cercado de Lima)", color: GRIS, colorNombre: "transporte urbano",
         lugares: [
           { label: "Villa El Salvador", query: "Villa El Salvador, Lima" },
           { label: "San Juan de Miraflores", query: "San Juan de Miraflores, Lima" },
-          { label: "Cercado de Lima", query: "Cercado de Lima, Lima" }
+          { label: "Cercado de Lima", query: "Cercado de Lima, Lima 15081" }
         ]
       }
     ]
@@ -667,11 +603,11 @@ const PARADEROS = {
     referencia: "Zona Alemana, San Juan de Miraflores",
     mapsParaderoQuery: "Paradero Arco de Alemana, San Juan de Miraflores, Lima",
     rutas: [
-      { corto: "LIP", nombre: "Empresa LIPETSA", color: ROJO, colorNombre: "rojo / blanco",
+      { corto: "1244", nombre: "Rutas 1244 / 1098 / 1017 (Directo Evitamiento – Acho)", color: ROJO, colorNombre: "rojo / blanco",
         lugares: [
-          { label: "Panamericana Sur", query: "Panamericana Sur, Santiago de Surco, Lima" },
+          { label: "Panamericana Sur (Surco)", query: "Carr. Panamericana Sur, Santiago de Surco 15039" },
           { label: "Puente Primavera / Jockey Plaza", query: "Jockey Plaza, Santiago de Surco, Lima" },
-          { label: "Vía Evitamiento", query: "Via de Evitamiento, El Agustino, Lima" },
+          { label: "Vía de Evitamiento", query: "Via de Evitamiento, El Agustino, Lima" },
           { label: "Puente Acho / Centro de Lima", query: "Puente Acho, Rimac, Lima" }
         ]
       }
@@ -682,27 +618,19 @@ const PARADEROS = {
     referencia: "Av. Canadá, cuadra 39, San Luis",
     mapsParaderoQuery: "Av. Canada 3909, San Luis, Lima",
     rutas: [
-      { corto: "IO57B", nombre: "Bus CTI (IO57B)", color: VERDE, colorNombre: "verde / blanco",
-        lugares: [
-          { label: "Av. Canadá", query: "Av. Canada, La Victoria, Lima" },
-          { label: "Av. Universitaria", query: "Av. Universitaria, San Miguel, Lima" },
-          { label: "PUCP (Univ. Católica)", query: "Pontificia Universidad Catolica del Peru, San Miguel, Lima" },
-          { label: "Parque de las Leyendas (Zoológico)", query: "Parque de las Leyendas, San Miguel, Lima" },
-          { label: "Óvalo Santa Anita", query: "Ovalo Santa Anita, Santa Anita, Lima" }
-        ]
-      },
-      { corto: "Ate-R", nombre: "Bus Ate – Rímac", color: AZUL, colorNombre: "azul",
+      { corto: "1290", nombre: "Rutas 1290 / 1204 / 1317 (Directo Canadá – PUCP)", color: VERDE, colorNombre: "verde / blanco",
         lugares: [
           { label: "Óvalo Santa Anita", query: "Ovalo Santa Anita, Santa Anita, Lima" },
-          { label: "Av. Canadá", query: "Av. Canada, San Luis, Lima" },
-          { label: "Miraflores", query: "Miraflores, Lima" },
-          { label: "Barranco", query: "Barranco, Lima" }
+          { label: "Av. Canadá (La Victoria)", query: "Av. Canada, La Victoria, Lima" },
+          { label: "Av. Universitaria", query: "Av. Universitaria, San Miguel, Lima" },
+          { label: "PUCP (Univ. Católica)", query: "Pontificia Universidad Catolica del Peru, San Miguel, Lima" },
+          { label: "Parque de las Leyendas (Zoológico)", query: "Parque de las Leyendas, San Miguel, Lima" }
         ]
       },
-      { corto: "Verde", nombre: "Ruta Verde Av. Canadá (Ate – Callao)", color: VERDE, colorNombre: "verde",
+      { corto: "1214", nombre: "Ruta 1214 (Directo Canadá – La Marina – Callao)", color: AZUL, colorNombre: "verde / azul",
         lugares: [
           { label: "Santa Anita", query: "Santa Anita, Lima" },
-          { label: "Av. Canadá", query: "Av. Canada, San Luis, Lima" },
+          { label: "Av. Canadá (San Luis)", query: "Av. Canada, San Luis, Lima" },
           { label: "Lince", query: "Lince, Lima" },
           { label: "Av. La Marina", query: "Av. La Marina, San Miguel, Lima" },
           { label: "Callao", query: "Callao" }
@@ -712,17 +640,16 @@ const PARADEROS = {
   }
 };
 
-/* ===================== DICCIONARIO BILINGÜE ES / EN ===================== */
 const I18N = {
   es: {
     titulo: "Rutas de buses – Lima",
     subtitulo: "Escanea el código QR del paradero y toca el lugar a donde vas para abrirlo en Google Maps.",
     pill: "Consulta visual directa del paradero",
-    aviso: "<strong>Información referencial.</strong> Los paraderos y buses provienen de encuestas a pasajeros en Lima. Confirma el letrero del bus antes de subir.",
+    aviso: "<strong>Información referencial.</strong> Los paraderos y buses están verificados con códigos ATU y Google Maps. Confirma el letrero del bus antes de subir.",
     ayudaTitulo: "¿Cómo usar esta página? (toca aquí)",
     ayudaPasos: [
       "Escanea el código QR del paradero con la cámara de tu celular (puedes verificar dónde estás en el botón de ubicación del paradero).",
-      "Mira los buses que pasan por aquí y revisa sus <strong>Lugares a donde lleva</strong>.",
+      "Mira los buses directos que pasan por aquí y revisa sus <strong>Lugares a donde lleva</strong>.",
       "Toca cualquier botón de lugar (ej. <strong>Plaza San Miguel</strong>, <strong>PUCP</strong>, <strong>UNI</strong>, <strong>Jockey Plaza</strong>) para ver cómo llegar en Google Maps."
     ],
     ayudaNota: "Todo funciona con colores, botones e imágenes. No necesitas escribir nada ni preguntar a otras personas.",
@@ -732,17 +659,19 @@ const I18N = {
     lblQrToggle: "Ver código QR de este paradero (para imprimir o escanear)",
     hBuses: "Buses que pasan por este paradero",
     lugaresLabel: "Lugares a donde lleva:",
+    directoTag: "✓ Ruta directa (1 bus)",
+    conexionTag: "↻ Con conexión",
     footer: "Tesis UNFV: Sistema de consulta de rutas de buses con código QR para el acceso a información del transporte público en Lima Metropolitana."
   },
   en: {
     titulo: "Bus Routes – Lima",
     subtitulo: "Scan the bus stop QR code and tap where you are going to open it on Google Maps.",
     pill: "Direct visual bus stop guide",
-    aviso: "<strong>Reference information.</strong> Bus stops and routes come from local commuter surveys in Lima. Confirm the bus sign before boarding.",
+    aviso: "<strong>Reference information.</strong> Bus stops and routes are verified with ATU codes and Google Maps. Confirm the bus sign before boarding.",
     ayudaTitulo: "How to use this page? (tap here)",
     ayudaPasos: [
       "Scan the QR code at the bus stop using your phone camera (you can verify your exact stop with the map location button).",
-      "Check the buses passing here and look at <strong>Places it goes to</strong>.",
+      "Check the direct buses passing here and look at <strong>Places it goes to</strong>.",
       "Tap any place button (e.g. <strong>Plaza San Miguel</strong>, <strong>PUCP</strong>, <strong>UNI</strong>, <strong>Jockey Plaza</strong>) to view directions on Google Maps."
     ],
     ayudaNota: "Everything works visually with colors, buttons, and icons. No typing or asking anyone needed.",
@@ -752,6 +681,8 @@ const I18N = {
     lblQrToggle: "Show QR code for this stop (to print or scan)",
     hBuses: "Buses passing through this stop",
     lugaresLabel: "Places it goes to:",
+    directoTag: "✓ Direct route (1 bus)",
+    conexionTag: "↻ Transfer required",
     footer: "UNFV Thesis: QR-based bus route inquiry system for accessible public transport information in Metropolitan Lima."
   }
 };
@@ -812,6 +743,10 @@ function mostrarParadero(id) {
       ? `<img class="bus-foto" src="${r.imagen}" alt="${r.nombre}" onerror="this.outerHTML='<div class=icono>'+iconoBus('${r.color}')+'</div>'">`
       : `<div class="icono">${iconoBus(r.color)}</div>`;
 
+    const badgeViaje = r.conexion
+      ? `<span class="viaje-tag conexion">${t.conexionTag}</span>`
+      : `<span class="viaje-tag">${t.directoTag}</span>`;
+
     const lugaresHtml = r.lugares.map(lugar => {
       const lugarUrl = buildMapsDirUrl(p.mapsParaderoQuery, lugar.query);
       return `<a class="hito-btn" href="${lugarUrl}" target="_blank" rel="noopener">📍 ${lugar.label}</a>`;
@@ -824,6 +759,7 @@ function mostrarParadero(id) {
         <div class="info">
           <strong>${r.nombre}</strong>
           <div class="colorTxt">Color: ${r.colorNombre}</div>
+          ${badgeViaje}
         </div>
       </div>
       <div class="hitos-titulo">${t.lugaresLabel}</div>
